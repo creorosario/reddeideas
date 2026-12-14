@@ -122,12 +122,12 @@ input[type=search], input[type=password], select, textarea {
   width: 100%; background: var(--campo); border: 1px solid var(--borde); border-radius: 12px;
   padding: 10px 12px; outline: none;
 }
-select option { color: #000; }
+select option, select optgroup { background: #0b3f37; color: #fff; }
 textarea { min-height: 84px; resize: vertical; }
 input:focus, select:focus, textarea:focus { border-color: var(--verde); box-shadow: 0 0 0 3px rgba(43,227,122,.18); }
 label.campo { display: grid; gap: 6px; font-size: 14px; color: var(--sub); font-weight: 600; }
 label.campo .ayuda { font-weight: 400; color: var(--tenue); font-size: 13px; }
-.form { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 14px; }
+.form { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 14px; align-items: start; }
 .form .ancho { grid-column: 1 / -1; }
 .form .seccion { grid-column: 1 / -1; color: var(--verde); font-weight: 800; text-transform: uppercase; font-size: 13px; letter-spacing: .6px; margin-top: 8px; border-top: 1px solid var(--borde); padding-top: 12px; }
 .opciones { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -172,8 +172,33 @@ label.campo .ayuda { font-weight: 400; color: var(--tenue); font-size: 13px; }
   .cruce .par { grid-template-columns: 1fr; }
   .cruce .enlace { width: 2px; height: 22px; margin: 0 auto; background: linear-gradient(180deg, var(--teal), var(--lima)); }
 }
+/* ---------- Ficha de persona */
+.datos-persona { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin: 14px 0 4px; }
+.lab-chico { color: var(--verde); font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .5px; }
+.estado-sel { width: auto; padding: 4px 8px; border-radius: 999px; font-size: 14px; }
+/* ---------- Ingreso con Google */
+.opciones-ingreso { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 18px 0 10px; }
+.opcion { text-align: left; border: 1px solid var(--borde); background: var(--card); border-radius: 14px; padding: 12px 14px; cursor: pointer; display: grid; gap: 4px; }
+.opcion span { color: var(--sub); font-size: 14px; }
+.opcion.si { border-color: var(--verde); background: rgba(43,227,122,.14); box-shadow: 0 0 18px rgba(43,227,122,.2); }
+#google-btn { display: flex; justify-content: center; margin-top: 12px; min-height: 44px; }
+.niveles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+/* ---------- Pasos de la mesa y asistentes */
+.pasos-mesa { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 16px; }
+.paso { text-align: left; border: 1px solid var(--verde); background: rgba(43,227,122,.1); border-radius: 14px; padding: 10px 12px; cursor: pointer; display: grid; gap: 2px; }
+.paso .num { width: 22px; height: 22px; border-radius: 50%; background: var(--verde); color: #05301d; font-weight: 800; font-size: 13px; display: grid; place-items: center; }
+.paso span:last-child { color: var(--sub); font-size: 14px; }
+.paso.listo { border-color: var(--borde); background: var(--card); }
+.paso.listo .num { background: var(--teal); }
+textarea.alto { min-height: 220px; }
+.asist { overflow-x: auto; }
+.asist-fila { display: grid; grid-template-columns: 2fr 1.5fr 1.2fr 1.5fr .9fr .9fr; gap: 6px; margin-bottom: 6px; min-width: 680px; }
+.asist-fila.cab span { font-size: 12px; color: var(--sub); font-weight: 600; }
+.asist-fila input, .asist-fila select { padding: 8px 8px; }
+@media (max-width: 640px) { .opciones-ingreso, .niveles, .pasos-mesa { grid-template-columns: 1fr; } }
+
 /* ---------- Red de ideas: filtros */
-.filtros { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr 1fr; gap: 10px; margin-bottom: 6px; }
+.filtros { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr 1fr 1fr; gap: 10px; margin-bottom: 6px; }
 .filtros .fila { grid-column: 1 / -1; gap: 18px; }
 .dos { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
 .item-red { display: grid; grid-template-columns: auto 1fr; gap: 10px; cursor: pointer; }
@@ -193,17 +218,23 @@ label.campo .ayuda { font-weight: 400; color: var(--tenue); font-size: 13px; }
     <img class="logo" src="logo.jpg" alt="#RedDeIdeas">
     <div class="palabra"><span class="h">#</span><span class="b">Red</span><span class="l">De</span><span class="b">Ideas</span></div>
     <p>Mesas de escucha · Equipo de Pablo Javkin</p>
-    <form id="form-ingreso">
-      <input type="password" id="codigo" placeholder="Código de acceso" autocomplete="current-password" required>
-      <button class="btn" type="submit">Entrar</button>
-    </form>
+    <div id="ingreso-real" class="oculto">
+      <div class="opciones-ingreso">
+        <button type="button" class="opcion si" data-destino="usuario"><b>Usuario</b><span>Cargar y seguir las mesas de mis comandos</span></button>
+        <button type="button" class="opcion" data-destino="admin"><b>Administración</b><span>Autorizar personas, comandos y etiquetas</span></button>
+      </div>
+      <p class="meta">Entrás con tu cuenta de Google. La primera vez, tu pedido queda pendiente hasta que la administración te autorice.</p>
+      <div id="google-btn"></div>
+    </div>
     <div id="ingreso-demo" class="oculto">
       <p>Modo demostración: no hay datos reales. Elegí cómo entrar.</p>
       <div class="fila" style="justify-content:center">
-        <button class="btn" data-demo="coord">Como coordinación</button>
-        <button class="btn sec" data-demo="C1">Como Comando 1</button>
+        <button class="btn" data-demo="usuario@demo">Usuario (Comandos 1 y 10)</button>
+        <button class="btn sec" data-demo="coordinacion@demo">Coordinación</button>
+        <button class="btn sec" data-demo="admin@demo" data-dest="admin">Administración</button>
       </div>
     </div>
+    <div id="ingreso-pendiente" class="oculto"></div>
     <p id="ingreso-error" class="oculto" style="color:var(--alerta)"></p>
   </div>
 </section>
@@ -219,7 +250,7 @@ label.campo .ayuda { font-weight: 400; color: var(--tenue); font-size: 13px; }
       </div>
     </div>
     <div class="quien">
-      <span class="nombre">Hola, <b id="quien-nombre"></b></span>
+      <span class="nombre">Hola, <b id="quien-nombre"></b> · <span id="quien-rol"></span></span>
       <button class="btn sec chico" id="btn-salir">Salir</button>
     </div>
   </header>
@@ -238,12 +269,21 @@ label.campo .ayuda { font-weight: 400; color: var(--tenue); font-size: 13px; }
 // ================================================================ Constantes
 const EJES = ['Trabajo y talento', 'Educación', 'Ciudad que crece', 'Comunidad solidaria',
   'Capital del deporte', 'La ciudad autónoma', 'Tecnología y futuro'];
-const ETIQUETAS = ['empleo', 'formación', 'educación', 'jóvenes', 'comercio', 'seguridad', 'espacio público',
+const ETIQUETAS_BASE = ['empleo', 'formación', 'educación', 'jóvenes', 'comercio', 'seguridad', 'espacio público',
   'río', 'eventos', 'turismo', 'deporte', 'ONG y solidaridad', 'tecnología', 'autonomía', 'vivienda',
   'transporte', 'ambiente'];
 const ESTADOS_IDEA = ['Recibida', 'En estudio', 'En marcha', 'Descartada'];
 const ESTADOS_CRUCE = ['Propuesto', 'Aprobado', 'Contactado', 'Descartado'];
-const EDADES = ['Menos de 25', '25 a 35', '36 a 45', 'Más de 45'];
+const RANGOS_EDAD = [
+  { t: 'Menos de 16', desde: 0, hasta: 15 }, { t: '16 a 25', desde: 16, hasta: 25 }, { t: '26 a 35', desde: 26, hasta: 35 },
+  { t: '36 a 49', desde: 36, hasta: 49 }, { t: '50 a 59', desde: 50, hasta: 59 }, { t: '60 a 74', desde: 60, hasta: 74 },
+  { t: '75 o más', desde: 75, hasta: 200 },
+];
+// Barrios de Rosario por distrito (listado del padrón).
+const BARRIOS = {"Centro": ["Abasto", "Centro", "Echesortu", "La República", "Latinoamérica", "Luis Agote", "Martin", "Ntra. Sra. de Lourdes", "Parque", "Pichincha / Alberto Olmedo", "República de la Sexta"], "Norte": ["Alberdi", "Arroyito Oeste", "Barrio Olímpico", "Cristalería", "Floresta", "Florida Norte", "Industrial", "La Cerámica", "La Esperanza", "La Florida", "Lisandro de la Torre, Arroyito", "Lomas de Alberdi", "Nueva España", "Nuevo Alberdi", "Nuevo Alberdi Oeste", "Parque Casas", "Parque Field", "Parque Habitacional Ibarlucea", "Polledo", "Puerto Norte", "Refinerí­a", "Roberto Fontanarosa", "Rucci", "Sarmiento", "Travesia", "Unión", "Unión y Parque Casas"], "Noroeste": ["7 de Septiembre", "Aldea", "Antártida Argentina", "Azcuénaga", "Barrio Municipal", "Belgrano", "Bosque de los Constituyentes", "Emaús", "Empalme Graneros", "Fisherton", "Fisherton Este", "Fisherton Industrial", "Fisherton R", "Hostal del Sol Este", "Hostal del Sol Oeste", "Jardín", "La Antena", "La Bombacha", "Larrea", "Los Gráficos", "Los Pasos", "Los Pumitas", "Los Unidos", "Ludueña", "Ludueña Sur", "Palos Verdes", "San Eduardo", "Santa Lucía Viejo", "Sorrento y Cullen", "Stella Maris", "Supercemento", "Tango"], "Oeste": ["23 de Febrero", "Azcuénaga Sur", "Banana", "Belgrano Sur", "Bella Vista", "Bolatti", "Cinco Esquinas", "Francetti", "Godoy", "Hipotecario", "Juan Pablo II", "La Lagunita", "La Palmera", "Libertad", "Los Eucaliptales", "Quinta", "Roca", "Roullión y Seguí", "Santa Lucí­a", "Sector Industrial Oeste", "Toba", "Triángulo y Moderno", "Villa Urquiza", "Vía Honda"], "Sudoeste": ["17 de Agosto", "25 de Mayo", "ATE", "Acindar", "Alvear", "Carlos Casado", "Hume", "Itatí", "Jorge Cura", "La Granada", "Las Delicias", "Las Delicias Centro", "Las Flores", "Las Flores Este", "Piamonte", "Plata", "Puente Gallego", "San Francisco Solano", "San Francisquito", "San Martín A", "Santa Teresita", "Tío Rolo"], "Sur": ["De La Carne", "Domingo Matheu", "España y Hospitales", "Grandoli y Gutiérrez", "Irigoyen", "La Guardia", "La Paloma", "La Tablada", "Las Heras", "Magnano", "Mangrullo", "Molino Blanco", "Moreno", "Roque Saenz Peña", "Saladillo", "Saladillo Sur", "San Martí­n Sur", "Tablada / Gral. San Martín", "Tiro Suizo", "Villa Manuelita"]};
+const DISTRITOS = Object.keys(BARRIOS);
+const ESTADOS_ASISTENCIA = ['Invitado', 'Confirmó', 'Asistió', 'No asistió'];
+const TIPOS_ACTIVIDAD = ['Encuentro', 'Evento', 'Reunión', 'Capacitación', 'Recorrida', 'Otra'];
 const PASOS = [
   { k: 'agradecimiento', t: 'Agradecimiento', dias: 1 },
   { k: 'devolucion', t: 'Devolución', dias: 15 },
@@ -252,14 +292,21 @@ const PASOS = [
 
 const API_URL = ((window.REDDEIDEAS_CONFIG || {}).API_URL || '').trim();
 const DEMO = !API_URL;
+const GOOGLE_CLIENT_ID = ((window.REDDEIDEAS_CONFIG || {}).GOOGLE_CLIENT_ID || '').trim();
 
-const S = { usuario: null, codigo: '', comandos: [], mesas: [], personas: [], ideas: [], cruces: [], vista: 'inicio', filtro: {} };
+const S = { usuario: null, token: '', destino: 'usuario', usuarios: null, etiquetas: [], actividades: [], asistencias: [], comandos: [], mesas: [], personas: [], ideas: [], cruces: [], vista: 'inicio', filtro: {} };
 
 // ================================================================ Utilidades
 const $ = (sel, el = document) => el.querySelector(sel);
 const esc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const lista = (t) => String(t || '').split(',').map((x) => x.trim()).filter(Boolean);
-const esCoord = () => S.usuario && S.usuario.rol === 'coordinacion';
+const esCoord = () => !!S.usuario && (S.usuario.rol === 'coordinacion' || S.usuario.rol === 'admin');
+const esAdmin = () => !!S.usuario && S.usuario.rol === 'admin';
+/** Etiquetas activas para elegir, más las que ya tenga cargadas el registro. */
+function etiquetas(actuales) {
+  const activas = S.etiquetas.length ? S.etiquetas.filter((e) => e.activa !== 'No').map((e) => e.nombre) : ETIQUETAS_BASE;
+  return [...new Set([...activas, ...lista(actuales)])];
+}
 function hoy() { const d = new Date(); return ymd(d); }
 function ymd(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
 function sumarDias(f, n) { const [a, m, d] = f.split('-').map(Number); return ymd(new Date(a, m - 1, d + n)); }
@@ -276,9 +323,9 @@ function aviso(t, error) {
   const d = document.createElement('div'); d.className = 'toast' + (error ? ' error' : ''); d.textContent = t;
   document.body.appendChild(d); setTimeout(() => d.remove(), 3200);
 }
-function guardarSesion(c) { try { sessionStorage.setItem('rdi_codigo', c); } catch (e) {} }
-function leerSesion() { try { return sessionStorage.getItem('rdi_codigo') || ''; } catch (e) { return ''; } }
-function borrarSesion() { try { sessionStorage.removeItem('rdi_codigo'); } catch (e) {} }
+function guardarSesion() { try { sessionStorage.setItem('rdi_sesion', JSON.stringify({ token: S.token, destino: S.destino })); } catch (e) {} }
+function leerSesion() { try { return JSON.parse(sessionStorage.getItem('rdi_sesion') || 'null'); } catch (e) { return null; } }
+function borrarSesion() { try { sessionStorage.removeItem('rdi_sesion'); } catch (e) {} }
 
 // ================================================================ API
 async function api(accion, datos) {
@@ -286,46 +333,100 @@ async function api(accion, datos) {
   const res = await fetch(API_URL, {
     method: 'POST',
     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-    body: JSON.stringify({ accion, datos: datos || {}, codigo: S.codigo }),
+    body: JSON.stringify({ accion, datos: datos || {}, token: S.token }),
   });
   const j = await res.json();
+  if (j.sesion === false) { sesionVencida(j.error); throw new Error(j.error); }
   if (!j.ok) throw new Error(j.error || 'Error');
   return j.datos;
 }
 
 async function recargar() {
   const d = await api('cargar');
-  Object.assign(S, { comandos: d.comandos, mesas: d.mesas, personas: d.personas, ideas: d.ideas, cruces: d.cruces });
+  Object.assign(S, { comandos: d.comandos, etiquetas: d.etiquetas || [], mesas: d.mesas, personas: d.personas, ideas: d.ideas, cruces: d.cruces, actividades: d.actividades || [], asistencias: d.asistencias || [] });
   render();
 }
 
 // ================================================================ Ingreso
-async function ingresar(codigo) {
-  S.codigo = codigo;
+async function ingresar() {
   const u = await api('ingresar');
-  S.usuario = u; S.comandos = u.comandos;
+  if (u.estado && u.estado !== 'Activo') { mostrarPendiente(u); return; }
+  S.usuario = u; S.comandos = u.comandos; S.etiquetas = u.etiquetas || [];
+  S.vista = 'inicio';
+  if (S.destino === 'admin') {
+    if (esAdmin()) S.vista = 'admin';
+    else aviso('Tu cuenta no tiene nivel de administración: entrás como usuario.', true);
+  }
   await recargar();
   $('#ingreso').classList.add('oculto');
   $('#app').classList.remove('oculto');
   $('#quien-nombre').textContent = u.nombre;
+  $('#quien-rol').textContent = { usuario: 'Usuario', coordinacion: 'Coordinación', admin: 'Administración' }[u.rol] || u.rol;
   $('#aviso-demo').classList.toggle('oculto', !DEMO);
   render();
 }
 
-$('#form-ingreso').addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const c = $('#codigo').value.trim();
-  const err = $('#ingreso-error'); err.classList.add('oculto');
-  try { await ingresar(c); guardarSesion(c); }
-  catch (x) { err.textContent = x.message; err.classList.remove('oculto'); }
-});
-document.querySelectorAll('[data-demo]').forEach((b) => b.addEventListener('click', () => ingresar(b.dataset.demo === 'coord' ? 'DEMO-COORD' : 'DEMO-C1')));
-$('#btn-salir').addEventListener('click', () => { borrarSesion(); location.reload(); });
+function errorIngreso(t) { const e = $('#ingreso-error'); e.textContent = t || ''; e.classList.toggle('oculto', !t); }
+
+function mostrarPendiente(u) {
+  $('#ingreso-real').classList.add('oculto');
+  const p = $('#ingreso-pendiente');
+  p.classList.remove('oculto');
+  p.innerHTML = u.estado === 'Bloqueado'
+    ? `<p>Hola, <b>${esc(u.nombre)}</b>. El acceso de <b>${esc(u.email)}</b> está bloqueado. Si creés que es un error, hablá con la administración.</p>`
+    : `<p>Hola, <b>${esc(u.nombre)}</b>. Tu pedido de acceso con <b>${esc(u.email)}</b> quedó registrado.</p>
+       <p>Cuando la administración te autorice y te asigne tus comandos, vas a poder entrar.</p>`;
+  p.insertAdjacentHTML('beforeend', '<div class="fila" style="justify-content:center"><button class="btn" id="p-reintentar">Ya me autorizaron</button><button class="btn sec" id="p-salir">Salir</button></div>');
+  $('#p-reintentar').onclick = () => ingresar().catch((e) => errorIngreso(e.message));
+  $('#p-salir').onclick = salir;
+}
+
+function sesionVencida(msg) {
+  borrarSesion(); S.token = ''; S.usuario = null; cerrarModal();
+  $('#app').classList.add('oculto'); $('#ingreso').classList.remove('oculto');
+  $('#ingreso-pendiente').classList.add('oculto'); $('#ingreso-real').classList.remove('oculto');
+  errorIngreso(msg || 'La sesión venció. Volvé a ingresar.');
+}
+
+function salir() {
+  borrarSesion();
+  try { if (window.google && google.accounts) google.accounts.id.disableAutoSelect(); } catch (e) {}
+  location.reload();
+}
+
+function iniciarGoogle() {
+  if (!GOOGLE_CLIENT_ID) { errorIngreso('Falta configurar GOOGLE_CLIENT_ID en config.js.'); return; }
+  const s = document.createElement('script');
+  s.src = 'https://accounts.google.com/gsi/client'; s.async = true;
+  s.onload = () => {
+    google.accounts.id.initialize({
+      client_id: GOOGLE_CLIENT_ID,
+      callback: async (resp) => {
+        S.token = resp.credential; guardarSesion(); errorIngreso('');
+        try { await ingresar(); } catch (e) { errorIngreso(e.message); }
+      },
+    });
+    google.accounts.id.renderButton($('#google-btn'), { theme: 'filled_black', size: 'large', shape: 'pill', text: 'continue_with', locale: 'es' });
+  };
+  s.onerror = () => errorIngreso('No se pudo cargar el ingreso de Google. Revisá la conexión.');
+  document.head.appendChild(s);
+}
+
+document.querySelectorAll('[data-destino]').forEach((b) => b.addEventListener('click', () => {
+  S.destino = b.dataset.destino;
+  document.querySelectorAll('[data-destino]').forEach((x) => x.classList.toggle('si', x === b));
+}));
+document.querySelectorAll('[data-demo]').forEach((b) => b.addEventListener('click', () => {
+  S.token = b.dataset.demo; S.destino = b.dataset.dest || 'usuario';
+  ingresar().catch((e) => errorIngreso(e.message));
+}));
+$('#btn-salir').addEventListener('click', salir);
 
 // ================================================================ Navegación
 function tabs() {
   const t = [['inicio', 'Inicio'], ['mesas', 'Mesas'], ['personas', 'Personas'], ['ideas', 'Ideas']];
   if (esCoord()) t.push(['red', 'Red de ideas']);
+  if (esAdmin()) t.push(['admin', 'Administración']);
   $('#tabs').innerHTML = t.map(([k, n]) => `<button data-v="${k}" class="${S.vista === k ? 'activa' : ''}">${n}</button>`).join('');
   $('#tabs').querySelectorAll('button').forEach((b) => b.onclick = () => { S.vista = b.dataset.v; render(); window.scrollTo(0, 0); });
 }
@@ -333,7 +434,7 @@ function tabs() {
 function render() {
   if (!S.usuario) return;
   tabs();
-  const v = { inicio: vInicio, mesas: vMesas, personas: vPersonas, ideas: vIdeas, red: vRed }[S.vista] || vInicio;
+  const v = { inicio: vInicio, mesas: vMesas, personas: vPersonas, ideas: vIdeas, red: vRed, admin: vAdmin }[S.vista] || vInicio;
   $('#vista').innerHTML = '';
   v($('#vista'));
 }
@@ -371,8 +472,8 @@ function vInicio(el) {
   const proximas = S.mesas.filter((m) => m.fecha >= hoy()).sort((a, b) => a.fecha.localeCompare(b.fecha));
 
   el.innerHTML = `
-    <h2>${esCoord() ? 'Todos los comandos' : esc(nombreComando(S.usuario.comando))}</h2>
-    <p class="sub">${esCoord() ? 'Vista de coordinación.' : esc(sectoresComando(S.usuario.comando))}</p>
+    <h2>${esCoord() ? 'Todos los comandos' : esc(misComandos().map(nombreComando).join(' · ') || 'Sin comandos asignados')}</h2>
+    <p class="sub">${esCoord() ? 'Vista de ' + (esAdmin() ? 'administración' : 'coordinación') + '.' : esc(misComandos().map(sectoresComando).join(' / '))}</p>
     <div class="kpis">
       <div class="kpi"><div class="n">${S.mesas.length}</div><div class="t">Mesas</div></div>
       <div class="kpi"><div class="n">${asis}</div><div class="t">Personas escuchadas</div></div>
@@ -433,62 +534,133 @@ function detalleMesa(id) {
   const ideas = S.ideas.filter((i) => i.mesa_id === id);
   const personas = S.personas.filter((p) => lista(p.mesas).includes(id));
   const b = (lab, t) => t ? `<div class="bloque"><div class="lab">${lab}</div><p>${esc(t)}</p></div>` : '';
+  const hayEscucha = m.minuta || m.ciudad || m.barrio_sector || m.que_falta || m.que_sigue;
   modal(`
     <h2>${esc(m.lugar || 'Mesa')} · ${fechaLinda(m.fecha)}</h2>
-    <p class="sub">${esc(m.sector)} · ${esc(nombreComando(m.comando))}<br>Conduce: ${esc(m.conduce || '—')} · Registra: ${esc(m.registra || '—')}<br>
+    <p class="sub">${esc([m.sector, nombreComando(m.comando)].filter(Boolean).join(' · '))}<br>Conduce: ${esc(m.conduce || '—')} · Registra: ${esc(m.registra || '—')}<br>
     ${+m.asistentes || 0} asistentes · ${+m.sub35 || 0} sub 35 · ${+m.nuevos || 0} nuevos para el equipo</p>
     <div class="chips">${lista(m.ejes).map((e) => `<span class="chip eje">${esc(e)}</span>`).join('')}${lista(m.etiquetas).map((e) => `<span class="chip">${esc(e)}</span>`).join('')}</div>
+    <div class="pasos-mesa">
+      <button class="paso ${hayEscucha ? 'listo' : ''}" id="d-escucha"><span class="num">1</span><b>Lo que escuchamos</b><span>${hayEscucha ? 'Cargado · editar' : 'Cargar la minuta'}</span></button>
+      <button class="paso ${personas.length ? 'listo' : ''}" id="d-asistentes"><span class="num">2</span><b>Asistentes</b><span>${personas.length ? personas.length + ' en la red · sumar más' : 'Cargar la lista'}</span></button>
+      <button class="paso ${ideas.length ? 'listo' : ''}" id="d-idea"><span class="num">3</span><b>Ideas</b><span>${ideas.length ? ideas.length + ' cargada' + (ideas.length > 1 ? 's' : '') + ' · sumar otra' : 'Cargar una idea'}</span></button>
+    </div>
     <h3>Seguimiento</h3>
     <div class="seg">${PASOS.map((p) => { const e = estadoPaso(m, p); return `<button class="estado ${e.cls}" data-p="${p.k}" title="${e.hecho ? 'Marcar como pendiente' : 'Marcar como hecho'}">${esc(e.txt)}</button>`; }).join('')}</div>
     <h3>Lo que escuchamos</h3>
-    ${b('¿Cómo ven la ciudad?', m.ciudad)}${b('Su barrio o su sector', m.barrio_sector)}${b('¿Qué falta?', m.que_falta)}${b('¿Qué sigue?', m.que_sigue)}${b('Frases (sin nombre)', m.frases)}
-    ${!(m.ciudad || m.barrio_sector || m.que_falta || m.que_sigue) ? '<div class="vacio">Todavía no se cargó la escucha.</div>' : ''}
-    <div class="fila entre"><h3>Ideas (${ideas.length})</h3><button class="btn chico" id="d-idea">+ Idea</button></div>
-    <div class="lista">${ideas.map((i) => `<div class="tarjeta"><div class="fila entre"><b>${esc(i.titulo)}</b><span class="estado ${claseIdea(i.estado)}">${esc(i.estado)}</span></div><div class="meta">${esc(i.eje || '')}${i.responsable ? ' · Sigue: ' + esc(i.responsable) : ''}</div></div>`).join('') || '<div class="vacio">Sin ideas cargadas.</div>'}</div>
-    <div class="fila entre"><h3>Personas (${personas.length})</h3><button class="btn chico" id="d-persona">+ Persona</button></div>
-    <div class="lista">${personas.map((p) => `<div class="tarjeta"><b>${esc(p.nombre)}</b> <span class="meta">${esc(p.sector || '')}${p.organizacion ? ' · ' + esc(p.organizacion) : ''}</span></div>`).join('') || '<div class="vacio">Sin personas cargadas.</div>'}</div>
-    <div class="acciones"><button class="btn sec" data-cerrar>Cerrar</button><button class="btn" id="d-editar">Editar mesa</button></div>`, (r) => {
+    ${b('Minuta', m.minuta)}${b('¿Cómo ven la ciudad?', m.ciudad)}${b('Su barrio o su sector', m.barrio_sector)}${b('¿Qué falta?', m.que_falta)}${b('¿Qué sigue?', m.que_sigue)}${b('Frases (sin nombre)', m.frases)}
+    ${!hayEscucha ? '<div class="vacio">Todavía no se cargó. Tocá «Lo que escuchamos».</div>' : ''}
+    <h3>Ideas (${ideas.length})</h3>
+    <div class="lista">${ideas.map((i) => `<div class="tarjeta click" data-i="${esc(i.id)}"><div class="fila entre"><b>${esc(i.titulo)}</b><span class="estado ${claseIdea(i.estado)}">${esc(i.estado)}</span></div><div class="meta">${esc(i.eje || '')}${i.responsable ? ' · Sigue: ' + esc(i.responsable) : ''}</div></div>`).join('') || '<div class="vacio">Sin ideas cargadas.</div>'}</div>
+    <h3>Personas (${personas.length})</h3>
+    <div class="lista">${personas.map((p) => `<div class="tarjeta click" data-p="${esc(p.id)}"><b>${esc(p.nombre)}</b> <span class="meta">${esc([p.sector, p.organizacion].filter(Boolean).join(' · '))}</span></div>`).join('') || '<div class="vacio">Sin personas cargadas.</div>'}</div>
+    <div class="acciones"><button class="btn sec" data-cerrar>Cerrar</button><button class="btn sec" id="d-editar">Editar datos de la mesa</button></div>`, (r) => {
     r.querySelectorAll('.seg button').forEach((x) => x.onclick = async () => { const p = PASOS.find((p) => p.k === x.dataset.p); await marcarPaso(id, p.k, m[p.k] ? '' : undefined); cerrarModal(); detalleMesa(id); });
     $('#d-editar', r).onclick = () => formMesa(m);
-    $('#d-idea', r).onclick = () => formIdea({ mesa_id: id, comando: m.comando });
-    $('#d-persona', r).onclick = () => formPersona({ mesas: id, comando: m.comando, sector: m.sector });
+    $('#d-escucha', r).onclick = () => formEscucha(m);
+    $('#d-asistentes', r).onclick = () => formAsistentes(m);
+    $('#d-idea', r).onclick = () => formIdea({ mesa_id: id, comando: m.comando }, () => detalleMesa(id));
+    r.querySelectorAll('[data-i]').forEach((t) => t.onclick = () => formIdea(S.ideas.find((i) => i.id === t.dataset.i), () => detalleMesa(id)));
+    r.querySelectorAll('[data-p]').forEach((t) => t.onclick = () => detallePersona(t.dataset.p));
   });
 }
 
+function misComandos() { return (S.usuario && S.usuario.misComandos) || []; }
+function esMio(x) { return esCoord() || misComandos().includes(x.comando); }
+
 function campoComando() {
-  return esCoord() ? [{ k: 'comando', l: 'Comando', t: 'select', op: S.comandos.map((c) => [c.id, c.nombre + ' · ' + c.sectores]), req: true, ancho: true }] : [];
+  if (esCoord()) return [{ k: 'comando', l: 'Comando', t: 'select', op: S.comandos.map((c) => [c.id, c.nombre + ' · ' + c.sectores]), req: true, ancho: true }];
+  if (misComandos().length > 1) return [{ k: 'comando', l: 'Comando', t: 'select', op: S.comandos.filter((c) => misComandos().includes(c.id)).map((c) => [c.id, c.nombre + ' · ' + c.sectores]), req: true, ancho: true }];
+  return [];
 }
 
 function formMesa(m) {
-  m = m || { fecha: hoy(), comando: S.usuario.comando };
-  formulario(m.id ? 'Editar mesa' : 'Nueva mesa', [
+  m = m || { fecha: hoy(), comando: misComandos()[0] || '' };
+  formulario(m.id ? 'Datos de la mesa' : 'Nueva mesa', [
     ...campoComando(),
     { k: 'fecha', l: 'Fecha', t: 'date', req: true }, { k: 'hora', l: 'Hora', t: 'time' },
     { k: 'lugar', l: 'Lugar', ay: 'Bar, club, vecinal, empresa…' }, { k: 'sector', l: 'Sector' },
     { k: 'conduce', l: 'Conduce' }, { k: 'registra', l: 'Registra' },
     { k: 'asistentes', l: 'Asistentes', t: 'number' }, { k: 'sub35', l: 'De ellos, sub 35', t: 'number' },
     { k: 'nuevos', l: 'Nuevos para el equipo', t: 'number' },
-    { sec: 'Lo que escuchamos' },
-    { k: 'ciudad', l: '¿Cómo ven la ciudad?', t: 'area', ancho: true },
-    { k: 'barrio_sector', l: '¿Cómo ven su barrio o su sector?', t: 'area', ancho: true },
-    { k: 'que_falta', l: '¿Qué falta?', t: 'area', ancho: true },
-    { k: 'que_sigue', l: '¿Qué sigue? ¿Qué tenemos que ir a buscar?', t: 'area', ancho: true },
-    { k: 'frases', l: 'Frases', ay: 'Hasta tres, textuales y sin nombre', t: 'area', ancho: true },
-    { sec: 'Ejes y etiquetas' },
-    { k: 'ejes', l: 'Ejes', t: 'multi', op: EJES, ancho: true },
-    { k: 'etiquetas', l: 'Etiquetas', t: 'multi', op: ETIQUETAS, ancho: true },
   ], m, async (d) => {
     const r = await api('guardarMesa', d);
     upsert('mesas', r); aviso('Mesa guardada'); return r;
   }, (r) => detalleMesa(r.id));
 }
 
+/** Paso 1: la minuta y el resumen de las cuatro preguntas. */
+function formEscucha(m) {
+  formulario('Lo que escuchamos · ' + (m.lugar || 'Mesa'), [
+    { k: 'minuta', l: 'Minuta de la reunión', t: 'area', ancho: true, alto: true,
+      ay: 'Lo que se habló, en el orden en que pasó. Una línea por intervención o tema, empezando con un guion. Sin nombres.',
+      ph: '- Presentación: 11 personas, casi todos dueños de bares de Pichincha.\n- Ciudad: coinciden en que volvió la gente a la calle de noche.\n- Barrio: cuesta conseguir personal formado.\n- …' },
+    { sec: 'Resumen por pregunta' },
+    { k: 'ciudad', l: '¿Cómo ven la ciudad?', t: 'area', ancho: true, ay: 'Lo que más se repitió, en pocas líneas.' },
+    { k: 'barrio_sector', l: '¿Cómo ven su barrio o su sector?', t: 'area', ancho: true },
+    { k: 'que_falta', l: '¿Qué falta?', t: 'area', ancho: true },
+    { k: 'que_sigue', l: '¿Qué sigue? ¿Qué tenemos que ir a buscar?', t: 'area', ancho: true },
+    { k: 'frases', l: 'Frases', ay: 'Hasta tres, textuales y sin nombre.', t: 'area', ancho: true },
+    { sec: 'Ejes y etiquetas' },
+    { k: 'ejes', l: 'Ejes', t: 'multi', op: EJES, ancho: true },
+    { k: 'etiquetas', l: 'Etiquetas', t: 'multi', op: etiquetas(m.etiquetas), ancho: true },
+  ], m, async (d) => {
+    const r = await api('guardarMesa', d);
+    upsert('mesas', r); aviso('Escucha guardada'); return r;
+  }, (r) => detalleMesa(r.id));
+}
+
+/** Paso 2: carga rápida de asistentes. Si alguien ya está en la red de tus comandos, se le suma esta mesa. */
+function formAsistentes(m) {
+  const fila = () => `<div class="asist-fila">
+      <input type="text" data-c="nombre" placeholder="Nombre y apellido">
+      <input type="text" data-c="sector" placeholder="Sector u organización">
+      <input type="tel" data-c="telefono" placeholder="Teléfono">
+      <select data-c="barrio">${opcionesBarrio('', '')}</select>
+      <select data-c="permiso_presentar"><option value="Sí">Sí</option><option value="No">No</option></select>
+      <select data-c="quiere_sumarse"><option value="Tal vez">Tal vez</option><option value="Sí">Sí</option><option value="No">No</option></select>
+    </div>`;
+  modal(`<h2>Asistentes · ${esc(m.lugar || 'Mesa')}</h2>
+    <p class="sub">Una fila por persona. Lo demás (fecha de nacimiento, intereses, qué aporta, qué busca) se completa después en la ficha de cada persona.
+    Si alguien ya está en la red, se le suma esta mesa en lugar de duplicarlo.</p>
+    <div class="asist">
+      <div class="asist-fila cab"><span>Nombre *</span><span>Sector u organización</span><span>Teléfono</span><span>Barrio</span><span>¿Se lo puede presentar?</span><span>¿Quiere sumarse?</span></div>
+      <div id="filas">${fila().repeat(5)}</div>
+    </div>
+    <button class="btn sec chico" id="a-mas" style="margin-top:10px">+ Agregar 5 filas</button>
+    <div class="acciones"><button class="btn sec" data-cerrar>Cancelar</button><button class="btn" id="a-ok">Guardar asistentes</button></div>`, (r) => {
+    $('#a-mas', r).onclick = () => $('#filas', r).insertAdjacentHTML('beforeend', fila().repeat(5));
+    $('#a-ok', r).onclick = async () => {
+      const filas = [...r.querySelectorAll('#filas .asist-fila')].map((f) => {
+        const o = {}; f.querySelectorAll('[data-c]').forEach((x) => { o[x.dataset.c] = x.value.trim(); }); return o;
+      }).filter((o) => o.nombre);
+      if (!filas.length) { aviso('Cargá al menos un nombre', true); return; }
+      const btn = $('#a-ok', r); btn.disabled = true; btn.textContent = 'Guardando…';
+      let nuevas = 0, sumadas = 0;
+      try {
+        for (const o of filas) {
+          const ya = S.personas.find((p) => norm(p.nombre) === norm(o.nombre) && p.comando === m.comando);
+          if (ya) {
+            if (!lista(ya.mesas).includes(m.id)) { upsert('personas', await api('guardarPersona', { id: ya.id, mesas: [...lista(ya.mesas), m.id].join(', ') })); sumadas++; }
+            continue;
+          }
+          const datos = { comando: m.comando, nombre: o.nombre, organizacion: o.sector, telefono: o.telefono, barrio: o.barrio, distrito: distritoDe(o.barrio),
+            permiso_presentar: o.permiso_presentar, quiere_sumarse: o.quiere_sumarse, mesas: m.id, sector: m.sector };
+          upsert('personas', await api('guardarPersona', datos)); nuevas++;
+        }
+        cerrarModal(); render(); detalleMesa(m.id);
+        aviso(nuevas + ' persona' + (nuevas === 1 ? '' : 's') + ' nueva' + (nuevas === 1 ? '' : 's') + (sumadas ? ' · ' + sumadas + ' ya estaban en la red' : ''));
+      } catch (e) { aviso(e.message, true); btn.disabled = false; btn.textContent = 'Guardar asistentes'; }
+    };
+  });
+}
+
 // ================================================================ Vista: Personas
 function vPersonas(el) {
   const q = (S.filtro.personas || '').toLowerCase();
-  const ps = S.personas.filter((p) => !q || [p.nombre, p.sector, p.organizacion, p.barrio, p.intereses, p.aporta, p.busca].join(' ').toLowerCase().includes(q))
+  const ps = S.personas.filter((p) => !q || [p.nombre, p.sector, p.organizacion, p.barrio, p.distrito, p.intereses, p.aporta, p.busca].join(' ').toLowerCase().includes(q))
     .sort((a, b) => a.nombre.localeCompare(b.nombre));
-  el.innerHTML = `<div class="fila entre"><div><h2>Personas</h2><p class="sub">${esCoord() ? 'Toda la red.' : 'Las personas que sumó tu comando.'}</p></div>
+  el.innerHTML = `<div class="fila entre"><div><h2>Personas</h2><p class="sub">${esCoord() ? 'Toda la red.' : 'Las personas que sumaron tus comandos.'} Para cargar a los asistentes de una mesa, entrá a la mesa y tocá «Asistentes».</p></div>
     <button class="btn" id="nueva">+ Nueva persona</button></div>
     <div class="tarjeta" style="margin-bottom:14px">
       <div class="tit">¿Ya está en la red?</div>
@@ -501,13 +673,13 @@ function vPersonas(el) {
       <div class="tarjeta click" data-p="${esc(p.id)}">
         <div class="fila entre"><div class="tit">${esc(p.nombre)}</div>
           <div class="fila">${p.quiere_sumarse === 'Sí' ? '<span class="estado st-hecho">Quiere sumarse</span>' : ''}${p.permiso_presentar === 'Sí' ? '<span class="estado st-pend">Se puede presentar</span>' : ''}</div></div>
-        <div class="meta">${esc([p.sector, p.organizacion, p.barrio, p.edad].filter(Boolean).join(' · '))}${esCoord() ? ' · ' + esc(nombreComando(p.comando)) : ''}</div>
+        <div class="meta">${esc([p.sector, p.organizacion, p.barrio, rangoEdad(p.fecha_nacimiento)].filter(Boolean).join(' · '))}${esCoord() ? ' · ' + esc(nombreComando(p.comando)) : ''}</div>
         ${p.aporta ? `<div class="meta"><b style="color:var(--verde)">Aporta:</b> ${esc(p.aporta)}</div>` : ''}
         ${p.busca ? `<div class="meta"><b style="color:var(--teal)">Busca:</b> ${esc(p.busca)}</div>` : ''}
       </div>`).join('') : '<div class="vacio">Todavía no hay personas.</div>'}</div>`;
   $('#nueva', el).onclick = () => formPersona();
   $('#q', el).oninput = (e) => { S.filtro.personas = e.target.value; const p = e.target.selectionStart; render(); const i = $('#q'); i.focus(); i.setSelectionRange(p, p); };
-  el.querySelectorAll('[data-p]').forEach((t) => t.onclick = () => formPersona(S.personas.find((p) => p.id === t.dataset.p)));
+  el.querySelectorAll('[data-p]').forEach((t) => t.onclick = () => detallePersona(t.dataset.p));
   const buscar = async () => {
     const r = await api('buscarEnLaRed', { texto: $('#red-q', el).value });
     $('#red-r', el).innerHTML = r.length ? r.map((x) => `<span class="chip">${esc(x.nombre)} · ${esc(nombreComando(x.comando))}</span>`).join('') : '<span class="meta">No aparece en la red.</span>';
@@ -516,32 +688,165 @@ function vPersonas(el) {
   $('#red-q', el).onkeydown = (e) => { if (e.key === 'Enter') buscar(); };
 }
 
-function formPersona(p) {
-  p = p || { comando: S.usuario.comando };
-  const mesasOp = S.mesas.filter((m) => esCoord() || m.comando === S.usuario.comando)
-    .sort((a, b) => b.fecha.localeCompare(a.fecha)).map((m) => [m.id, fechaLinda(m.fecha) + ' · ' + (m.lugar || 'Mesa')]);
+// ---------------------------------------------------------------- Edad, distritos y barrios
+function edadDe(f) {
+  if (!f || !/^\d{4}-\d{2}-\d{2}$/.test(f)) return null;
+  const [a, m, d] = f.split('-').map(Number), h = new Date();
+  let e = h.getFullYear() - a;
+  if (h.getMonth() + 1 < m || (h.getMonth() + 1 === m && h.getDate() < d)) e--;
+  return e >= 0 && e < 120 ? e : null;
+}
+function rangoEdad(f) {
+  const e = edadDe(f);
+  if (e == null) return '';
+  return (RANGOS_EDAD.find((r) => e >= r.desde && e <= r.hasta) || {}).t || '';
+}
+function textoEdad(f) { const e = edadDe(f); return e == null ? '' : e + ' años · ' + rangoEdad(f); }
+function distritoDe(barrio) { return Object.keys(BARRIOS).find((d) => BARRIOS[d].includes(barrio)) || ''; }
+function opcionesBarrio(distrito, actual) {
+  const ds = distrito ? [distrito] : DISTRITOS;
+  return '<option value="">—</option>' + ds.map((d) => `<optgroup label="${esc(d)}">${BARRIOS[d].map((b) => `<option ${b === actual ? 'selected' : ''}>${esc(b)}</option>`).join('')}</optgroup>`).join('');
+}
+/** Conecta los desplegables de distrito y barrio, y muestra la edad calculada. */
+function conectarPersona(r) {
+  const dis = $('select[name=distrito]', r), bar = $('select[name=barrio]', r), nac = $('input[name=fecha_nacimiento]', r);
+  if (dis && bar) {
+    bar.innerHTML = opcionesBarrio(dis.value, bar.dataset.actual || '');
+    dis.onchange = () => { bar.innerHTML = opcionesBarrio(dis.value, ''); };
+    bar.onchange = () => { if (bar.value) dis.value = distritoDe(bar.value); };
+  }
+  if (nac) {
+    const ay = document.createElement('span'); ay.className = 'ayuda'; nac.after(ay);
+    const pintar = () => { ay.textContent = textoEdad(nac.value) || 'La edad y el rango se calculan solos.'; };
+    nac.addEventListener('input', pintar); pintar();
+  }
+}
+
+// ---------------------------------------------------------------- Ficha de la persona
+function claseAsistencia(e) { return { 'Asistió': 'st-hecho', 'Confirmó': 'st-pend', 'Invitado': 'st-prox', 'No asistió': 'st-gris' }[e] || 'st-gris'; }
+
+/** Historial de la persona: mesas de escucha a las que vino y otras actividades. */
+function historialPersona(p) {
+  const mesas = lista(p.mesas).map((id) => S.mesas.find((m) => m.id === id)).filter(Boolean)
+    .map((m) => ({ fecha: m.fecha, tipo: 'Mesa de escucha', nombre: m.lugar || 'Mesa', estado: 'Asistió', mesa: m.id }));
+  const otras = S.asistencias.filter((a) => a.persona_id === p.id).map((a) => {
+    const act = S.actividades.find((x) => x.id === a.actividad_id) || {};
+    return { fecha: act.fecha || '', tipo: act.tipo || 'Actividad', nombre: act.nombre || '(actividad borrada)', estado: a.estado, asistencia: a, actividad: act };
+  });
+  return [...mesas, ...otras].sort((a, b) => b.fecha.localeCompare(a.fecha));
+}
+
+function detallePersona(id, despues) {
+  const p = S.personas.find((x) => x.id === id); if (!p) return;
+  const h = historialPersona(p);
+  const asistio = h.filter((x) => x.estado === 'Asistió').length;
+  const dato = (lab, t) => t ? `<div><div class="lab-chico">${lab}</div><div>${t}</div></div>` : '';
+  modal(`
+    <h2>${esc(p.nombre)}</h2>
+    <p class="sub">${esc([p.sector, p.organizacion].filter(Boolean).join(' · '))}${esCoord() ? '<br>' + esc(nombreComando(p.comando)) : ''}</p>
+    <div class="chips">${p.quiere_sumarse === 'Sí' ? '<span class="estado st-hecho">Quiere sumarse</span>' : ''}${p.permiso_presentar === 'Sí' ? '<span class="estado st-pend">Se puede presentar</span>' : '<span class="estado st-gris">No presentar con otros</span>'}
+      ${lista(p.ejes).map((e) => `<span class="chip eje">${esc(e)}</span>`).join('')}</div>
+    <div class="datos-persona">
+      ${dato('Edad', esc(textoEdad(p.fecha_nacimiento)))}
+      ${dato('Barrio', esc([p.barrio, p.distrito].filter(Boolean).join(' · ')))}
+      ${dato('Teléfono', p.telefono ? `<a href="tel:${esc(p.telefono)}">${esc(p.telefono)}</a>` : '')}
+      ${dato('Email', p.email ? `<a href="mailto:${esc(p.email)}">${esc(p.email)}</a>` : '')}
+    </div>
+    ${p.aporta ? `<div class="bloque"><div class="lab">Aporta</div><p>${esc(p.aporta)}</p></div>` : ''}
+    ${p.busca ? `<div class="bloque"><div class="lab">Busca</div><p>${esc(p.busca)}</p></div>` : ''}
+    ${p.intereses ? `<div class="bloque"><div class="lab">Le interesa</div><p>${esc(p.intereses)}</p></div>` : ''}
+    ${p.notas ? `<div class="bloque"><div class="lab">Notas</div><p>${esc(p.notas)}</p></div>` : ''}
+    <div class="fila entre"><h3>Participación <span class="meta" style="font-weight:400">· asistió a ${asistio} de ${h.length}</span></h3><button class="btn chico" id="pp-asis">+ Registrar asistencia</button></div>
+    <div class="lista">${h.map((x, n) => `
+      <div class="tarjeta fila entre">
+        <div><b>${esc(x.nombre)}</b><div class="meta">${esc(x.tipo)} · ${fechaLinda(x.fecha)}</div></div>
+        ${x.asistencia ? `<select class="estado-sel" data-n="${n}">${ESTADOS_ASISTENCIA.map((e) => `<option ${e === x.estado ? 'selected' : ''}>${e}</option>`).join('')}</select>`
+                       : `<span class="estado ${claseAsistencia(x.estado)}">${esc(x.estado)}</span>`}
+      </div>`).join('') || '<div class="vacio">Todavía no tiene actividades registradas.</div>'}</div>
+    <div class="acciones"><button class="btn sec" data-cerrar>Cerrar</button><button class="btn sec" id="pp-editar">Editar datos</button></div>`, (r) => {
+    $('#pp-editar', r).onclick = () => formPersona(p, () => detallePersona(id, despues));
+    $('#pp-asis', r).onclick = () => formAsistencia(p, () => detallePersona(id, despues));
+    r.querySelectorAll('.estado-sel').forEach((s) => s.onchange = async () => {
+      const x = h[+s.dataset.n];
+      try { upsert('asistencias', await api('guardarAsistencia', { persona_id: p.id, actividad_id: x.actividad.id, estado: s.value })); aviso('Asistencia actualizada'); }
+      catch (e) { aviso(e.message, true); }
+    });
+  });
+}
+
+/** Registrar asistencia: a una mesa de escucha, a una actividad ya creada o a una actividad nueva. */
+function formAsistencia(p, despues) {
+  const mesas = S.mesas.filter((m) => m.comando === p.comando || esCoord()).filter((m) => !lista(p.mesas).includes(m.id))
+    .sort((a, b) => b.fecha.localeCompare(a.fecha));
+  const acts = S.actividades.filter(esMio).sort((a, b) => b.fecha.localeCompare(a.fecha));
+  modal(`<h2>Registrar asistencia · ${esc(p.nombre)}</h2>
+    <div class="opciones" id="as-tipo">
+      <button type="button" data-t="act" class="si">Actividad</button>
+      <button type="button" data-t="nueva">Actividad nueva</button>
+      <button type="button" data-t="mesa">Mesa de escucha</button>
+    </div>
+    <div class="form" style="margin-top:14px">
+      <label class="campo ancho" data-ver="act">Actividad
+        <select id="as-act"><option value="">—</option>${acts.map((a) => `<option value="${esc(a.id)}">${fechaLinda(a.fecha)} · ${esc(a.nombre)} (${esc(a.tipo || 'Actividad')})</option>`).join('')}</select>
+        ${acts.length ? '' : '<span class="ayuda">Todavía no hay actividades: creá una con «Actividad nueva».</span>'}</label>
+      <label class="campo ancho oculto" data-ver="nueva">Nombre de la actividad<input type="text" id="as-nombre" placeholder="Ej.: Encuentro de la red en el Club X"></label>
+      <label class="campo oculto" data-ver="nueva">Tipo<select id="as-tipo-act">${TIPOS_ACTIVIDAD.map((t) => `<option>${t}</option>`).join('')}</select></label>
+      <label class="campo oculto" data-ver="nueva">Fecha<input type="date" id="as-fecha" value="${hoy()}"></label>
+      <label class="campo ancho oculto" data-ver="nueva">Lugar<input type="text" id="as-lugar"></label>
+      <label class="campo ancho oculto" data-ver="mesa">Mesa
+        <select id="as-mesa"><option value="">—</option>${mesas.map((m) => `<option value="${esc(m.id)}">${fechaLinda(m.fecha)} · ${esc(m.lugar || 'Mesa')}</option>`).join('')}</select></label>
+      <label class="campo" data-ver="act nueva">Estado<select id="as-estado">${ESTADOS_ASISTENCIA.map((e) => `<option ${e === 'Asistió' ? 'selected' : ''}>${e}</option>`).join('')}</select></label>
+    </div>
+    <div class="acciones"><button class="btn sec" data-cerrar>Cancelar</button><button class="btn" id="as-ok">Guardar</button></div>`, (r) => {
+    let tipo = 'act';
+    r.querySelectorAll('#as-tipo button').forEach((b) => b.onclick = () => {
+      tipo = b.dataset.t;
+      r.querySelectorAll('#as-tipo button').forEach((x) => x.classList.toggle('si', x === b));
+      r.querySelectorAll('[data-ver]').forEach((x) => x.classList.toggle('oculto', !x.dataset.ver.split(' ').includes(tipo)));
+    });
+    $('#as-ok', r).onclick = async () => {
+      const btn = $('#as-ok', r); btn.disabled = true;
+      try {
+        if (tipo === 'mesa') {
+          const mid = $('#as-mesa', r).value; if (!mid) throw new Error('Elegí una mesa.');
+          upsert('personas', await api('guardarPersona', { id: p.id, mesas: [...lista(p.mesas), mid].join(', ') }));
+        } else {
+          let actId = $('#as-act', r).value;
+          if (tipo === 'nueva') {
+            const nombre = $('#as-nombre', r).value.trim(); if (!nombre) throw new Error('Poné el nombre de la actividad.');
+            const a = await api('guardarActividad', { comando: p.comando, nombre, tipo: $('#as-tipo-act', r).value, fecha: $('#as-fecha', r).value, lugar: $('#as-lugar', r).value.trim() });
+            upsert('actividades', a); actId = a.id;
+          }
+          if (!actId) throw new Error('Elegí una actividad.');
+          upsert('asistencias', await api('guardarAsistencia', { persona_id: p.id, actividad_id: actId, estado: $('#as-estado', r).value }));
+        }
+        cerrarModal(); aviso('Asistencia registrada'); render(); if (despues) despues();
+      } catch (e) { aviso(e.message, true); btn.disabled = false; }
+    };
+  });
+}
+
+function formPersona(p, despues) {
+  p = p || { comando: misComandos()[0] || '' };
   formulario(p.id ? p.nombre : 'Nueva persona', [
     ...campoComando(),
-    { k: 'nombre', l: 'Nombre y apellido', req: true }, { k: 'edad', l: 'Edad', t: 'select', op: EDADES.map((e) => [e, e]) },
+    { k: 'nombre', l: 'Nombre y apellido', req: true }, { k: 'fecha_nacimiento', l: 'Fecha de nacimiento', t: 'date' },
+    { k: 'distrito', l: 'Distrito', t: 'select', op: DISTRITOS.map((d) => [d, d]) },
+    { k: 'barrio', l: 'Barrio', t: 'select', op: [] },
     { k: 'sector', l: 'Sector o actividad' }, { k: 'organizacion', l: 'Organización o empresa' },
-    { k: 'barrio', l: 'Barrio' },
-    { k: 'quiere_sumarse', l: '¿Quiere sumarse?', t: 'select', op: [['Sí', 'Sí'], ['Tal vez', 'Tal vez'], ['No', 'No']] },
-    { sec: 'Permisos' },
-    { k: 'permiso_contacto', l: '¿Aceptó que lo contactemos?', t: 'select', op: [['Sí', 'Sí'], ['No', 'No']], req: true, ay: 'Sin permiso no se guardan teléfono ni email.' },
-    { k: 'permiso_presentar', l: '¿Acepta que lo presentemos con otras personas?', t: 'select', op: [['Sí', 'Sí'], ['No', 'No']], ay: 'Solo con permiso se la presenta con otras personas en la red de ideas.' },
     { k: 'telefono', l: 'Teléfono', t: 'tel' }, { k: 'email', l: 'Email', t: 'email' },
+    { k: 'quiere_sumarse', l: '¿Quiere sumarse?', t: 'select', op: [['Sí', 'Sí'], ['Tal vez', 'Tal vez'], ['No', 'No']] },
+    { k: 'permiso_presentar', l: '¿Acepta que lo presentemos con otras personas?', t: 'select', op: [['Sí', 'Sí'], ['No', 'No']], ay: 'Solo con permiso se la presenta con otras personas en la red de ideas.' },
     { sec: 'Para la red de ideas' },
     { k: 'intereses', l: 'Le interesa', t: 'area', ancho: true },
     { k: 'aporta', l: 'Qué puede aportar', t: 'area', ancho: true, ay: 'Saberes, contactos, espacio, tiempo…' },
     { k: 'busca', l: 'Qué busca o necesita', t: 'area', ancho: true },
     { k: 'ejes', l: 'Ejes', t: 'multi', op: EJES, ancho: true },
-    { k: 'mesas', l: 'Mesas a las que vino', t: 'multi', op: mesasOp, ancho: true },
     { k: 'notas', l: 'Notas', t: 'area', ancho: true },
   ], p, async (d) => {
-    if (d.permiso_contacto !== 'Sí') { d.telefono = ''; d.email = ''; }
     const r = await api('guardarPersona', d);
     upsert('personas', r); aviso('Persona guardada'); return r;
-  });
+  }, despues || ((r) => detallePersona(r.id)), conectarPersona);
 }
 
 // ================================================================ Vista: Ideas
@@ -573,9 +878,9 @@ function vIdeas(el) {
   el.querySelectorAll('[data-i]').forEach((t) => t.onclick = () => formIdea(S.ideas.find((i) => i.id === t.dataset.i)));
 }
 
-function formIdea(i) {
-  i = Object.assign({ estado: 'Recibida', comando: S.usuario.comando }, i || {});
-  const propias = (x) => esCoord() || x.comando === S.usuario.comando;
+function formIdea(i, despues) {
+  i = Object.assign({ estado: 'Recibida', comando: misComandos()[0] || '' }, i || {});
+  const propias = esMio;
   formulario(i.id ? 'Editar idea' : 'Nueva idea', [
     ...campoComando(),
     { k: 'titulo', l: 'Idea', req: true, ancho: true, ay: 'En una línea' },
@@ -585,11 +890,11 @@ function formIdea(i) {
     { k: 'mesa_id', l: 'Mesa donde surgió', t: 'select', op: S.mesas.filter(propias).map((m) => [m.id, fechaLinda(m.fecha) + ' · ' + (m.lugar || 'Mesa')]) },
     { k: 'persona_id', l: 'Quién la trajo', t: 'select', op: S.personas.filter(propias).map((p) => [p.id, p.nombre]) },
     { k: 'responsable', l: 'Quién del equipo la sigue', ancho: true },
-    { k: 'etiquetas', l: 'Etiquetas', t: 'multi', op: ETIQUETAS, ancho: true },
+    { k: 'etiquetas', l: 'Etiquetas', t: 'multi', op: etiquetas(i.etiquetas), ancho: true },
   ], i, async (d) => {
     const r = await api('guardarIdea', d);
     upsert('ideas', r); aviso('Idea guardada'); return r;
-  });
+  }, despues);
 }
 
 // ================================================================ Vista: Red de ideas
@@ -611,6 +916,7 @@ function filtrarRed(f) {
     (!f.comando || p.comando === f.comando) &&
     (!f.eje || lista(p.ejes).includes(f.eje)) &&
     (!f.etiqueta || norm([p.intereses, p.aporta, p.busca].join(' ')).includes(norm(f.etiqueta))) &&
+    (!f.distrito || p.distrito === f.distrito) &&
     (!barrio || norm(p.barrio).includes(barrio)) &&
     (!q || norm([p.nombre, p.sector, p.organizacion, p.barrio, p.intereses, p.aporta, p.busca, p.notas].join(' ')).includes(q)));
   const ideas = S.ideas.filter((i) => {
@@ -626,7 +932,7 @@ function filtrarRed(f) {
 }
 
 function vRed(el) {
-  const f = S.filtro.red || (S.filtro.red = { texto: '', eje: '', etiqueta: '', comando: '', barrio: '', presentar: true, sumarse: false, sel: [] });
+  const f = S.filtro.red || (S.filtro.red = { texto: '', eje: '', etiqueta: '', comando: '', distrito: '', barrio: '', presentar: true, sumarse: false, sel: [] });
   const fc = S.filtro.cruce || 'Propuesto';
   const { personas, ideas } = filtrarRed(f);
   const marcado = (id) => f.sel.includes(id);
@@ -644,8 +950,9 @@ function vRed(el) {
     <div class="tarjeta filtros">
       <input type="search" id="r-texto" placeholder="Buscar: cocina, pasantías, ferias…" value="${esc(f.texto)}">
       <select id="r-eje"><option value="">Todos los ejes</option>${EJES.map((e) => `<option ${f.eje === e ? 'selected' : ''}>${esc(e)}</option>`).join('')}</select>
-      <select id="r-etiqueta"><option value="">Todas las etiquetas</option>${ETIQUETAS.map((e) => `<option ${f.etiqueta === e ? 'selected' : ''}>${esc(e)}</option>`).join('')}</select>
+      <select id="r-etiqueta"><option value="">Todas las etiquetas</option>${etiquetas().map((e) => `<option ${f.etiqueta === e ? 'selected' : ''}>${esc(e)}</option>`).join('')}</select>
       <select id="r-comando"><option value="">Todos los comandos</option>${S.comandos.map((c) => `<option value="${esc(c.id)}" ${f.comando === c.id ? 'selected' : ''}>${esc(c.nombre)}</option>`).join('')}</select>
+      <select id="r-distrito"><option value="">Todos los distritos</option>${DISTRITOS.map((d) => `<option ${f.distrito === d ? 'selected' : ''}>${d}</option>`).join('')}</select>
       <input type="search" id="r-barrio" placeholder="Barrio o lugar" value="${esc(f.barrio)}">
       <div class="fila"><label class="meta"><input type="checkbox" id="r-presentar" ${f.presentar ? 'checked' : ''}> Solo quienes aceptaron ser presentados</label>
       <label class="meta"><input type="checkbox" id="r-sumarse" ${f.sumarse ? 'checked' : ''}> Solo quienes quieren sumarse</label>
@@ -653,7 +960,7 @@ function vRed(el) {
     </div>
     <div class="dos">
       <div><h3>Personas (${personas.length})</h3><div class="lista">${personas.map((p) => item(p.id, p.nombre,
-        [esc([p.sector, p.organizacion, p.barrio, nombreComando(p.comando)].filter(Boolean).join(' · ')),
+        [esc([p.sector, p.organizacion, p.barrio, rangoEdad(p.fecha_nacimiento), nombreComando(p.comando)].filter(Boolean).join(' · ')),
           p.aporta ? `<b style="color:var(--verde)">Aporta:</b> ${esc(p.aporta)}` : '',
           p.busca ? `<b style="color:var(--teal)">Busca:</b> ${esc(p.busca)}` : '',
           p.permiso_presentar !== 'Sí' ? '<span style="color:var(--alerta)">No aceptó ser presentada</span>' : ''],
@@ -687,9 +994,10 @@ function vRed(el) {
   $('#r-eje', el).onchange = (e) => { f.eje = e.target.value; render(); };
   $('#r-etiqueta', el).onchange = (e) => { f.etiqueta = e.target.value; render(); };
   $('#r-comando', el).onchange = (e) => { f.comando = e.target.value; render(); };
+  $('#r-distrito', el).onchange = (e) => { f.distrito = e.target.value; render(); };
   $('#r-presentar', el).onchange = (e) => { f.presentar = e.target.checked; render(); };
   $('#r-sumarse', el).onchange = (e) => { f.sumarse = e.target.checked; render(); };
-  $('#r-limpiar', el).onclick = () => { Object.assign(f, { texto: '', eje: '', etiqueta: '', comando: '', barrio: '', presentar: true, sumarse: false }); render(); };
+  $('#r-limpiar', el).onclick = () => { Object.assign(f, { texto: '', eje: '', etiqueta: '', comando: '', distrito: '', barrio: '', presentar: true, sumarse: false }); render(); };
   el.querySelectorAll('[data-sel]').forEach((x) => x.onchange = () => {
     const id = x.dataset.sel;
     if (x.checked) { if (f.sel.length >= 2) f.sel.shift(); f.sel.push(id); } else f.sel = f.sel.filter((s) => s !== id);
@@ -727,6 +1035,105 @@ function formCruce(aId, bId) {
   });
 }
 
+// ================================================================ Vista: Administración
+const ROLES = [['usuario', 'Usuario'], ['coordinacion', 'Coordinación'], ['admin', 'Administración']];
+const ESTADOS_USUARIO = ['Pendiente', 'Activo', 'Bloqueado'];
+function nombreRol(r) { const x = ROLES.find(([k]) => k === r); return x ? x[1] : r; }
+function claseUsuario(e) { return { Activo: 'st-hecho', Pendiente: 'st-prox', Bloqueado: 'st-gris' }[e] || 'st-gris'; }
+
+async function vAdmin(el) {
+  if (!S.usuarios) {
+    el.innerHTML = '<div class="vacio">Cargando usuarios…</div>';
+    try { S.usuarios = await api('listarUsuarios'); } catch (e) { aviso(e.message, true); S.usuarios = []; }
+    if (S.vista === 'admin') render();
+    return;
+  }
+  const orden = { Pendiente: 0, Activo: 1, Bloqueado: 2 };
+  const us = [...S.usuarios].sort((a, b) => (orden[a.estado] - orden[b.estado]) || a.email.localeCompare(b.email));
+  const pend = us.filter((u) => u.estado === 'Pendiente').length;
+  el.innerHTML = `
+    <div class="fila entre"><div><h2>Administración</h2>
+      <p class="sub">Autorizá a cada persona con su nivel y sus comandos. Quien entra por primera vez con su cuenta de Google aparece acá como pendiente.</p></div>
+      <button class="btn" id="nuevo-u">+ Autorizar un email</button></div>
+    <div class="niveles">
+      <div class="tarjeta"><b>Usuario</b><div class="meta">Ve y carga solo lo de los comandos que tiene asignados.</div></div>
+      <div class="tarjeta"><b>Coordinación</b><div class="meta">Ve todos los comandos y arma la red de ideas.</div></div>
+      <div class="tarjeta"><b>Administración</b><div class="meta">Lo mismo que coordinación, y además autoriza personas y edita comandos.</div></div>
+    </div>
+    <h3>Personas con acceso ${pend ? `<span class="estado st-prox">${pend} pendiente${pend > 1 ? 's' : ''}</span>` : ''}</h3>
+    <div class="lista">${us.map((u) => `
+      <div class="tarjeta click" data-u="${esc(u.email)}">
+        <div class="fila entre"><div><div class="tit">${esc(u.nombre || u.email)}</div><div class="meta">${esc(u.email)}</div></div>
+          <div class="fila"><span class="estado ${claseUsuario(u.estado)}">${esc(u.estado)}</span><span class="estado st-pend">${esc(nombreRol(u.rol))}</span></div></div>
+        <div class="chips">${u.rol === 'usuario'
+          ? (lista(u.comandos).map((c) => `<span class="chip eje">${esc(nombreComando(c))}</span>`).join('') || '<span class="meta" style="color:var(--alerta)">Sin comandos asignados</span>')
+          : '<span class="meta">Ve todos los comandos</span>'}</div>
+        ${u.estado === 'Pendiente' && u.solicitado_en ? `<div class="meta" style="margin-top:6px">Pidió acceso el ${fechaLinda(u.solicitado_en)}. Tocá para autorizar.</div>` : ''}
+      </div>`).join('') || '<div class="vacio">Todavía no hay personas.</div>'}</div>
+    <h3>Etiquetas</h3>
+    <div class="tarjeta">
+      <div class="meta">Se usan para marcar los temas de cada mesa y de cada idea. Tocá una etiqueta para desactivarla o volver a activarla. Las desactivadas no se ofrecen más, pero quedan en lo ya cargado.</div>
+      <div class="opciones" style="margin-top:10px">${S.etiquetas.map((e) => `<button data-et="${esc(e.nombre)}" class="${e.activa === 'No' ? '' : 'si'}">${esc(e.nombre)}</button>`).join('')}</div>
+      <div class="fila" style="margin-top:12px"><input type="text" id="et-nueva" placeholder="Nueva etiqueta" style="max-width:260px"><button class="btn chico" id="et-agregar">Agregar</button></div>
+    </div>
+    <div class="fila entre"><h3>Comandos</h3><button class="btn sec chico" id="nuevo-c">+ Nuevo comando</button></div>
+    <div class="lista">${S.comandos.map((c) => { const n = S.usuarios.filter((u) => u.estado === 'Activo' && u.rol === 'usuario' && lista(u.comandos).includes(c.id)).length; return `
+      <div class="tarjeta click" data-cmd="${esc(c.id)}">
+        <div class="fila entre"><div class="tit">${esc(c.nombre)}</div><span class="meta">${n} usuario${n === 1 ? '' : 's'}</span></div>
+        <div class="meta">${esc(c.sectores)}</div>
+        <div class="meta">${c.responsables ? 'Responsables: ' + esc(c.responsables) : '<span style="color:var(--alerta)">Sin responsables cargados</span>'}</div>
+      </div>`; }).join('')}</div>`;
+  $('#nuevo-u', el).onclick = () => formUsuario();
+  const etiqueta = async (nombre, activa) => {
+    try { S.etiquetas = await api('guardarEtiqueta', { nombre, activa }); render(); } catch (e) { aviso(e.message, true); }
+  };
+  el.querySelectorAll('[data-et]').forEach((b) => b.onclick = () => {
+    const e = S.etiquetas.find((x) => x.nombre === b.dataset.et);
+    etiqueta(e.nombre, e.activa === 'No' ? 'Sí' : 'No');
+  });
+  const agregar = () => { const n = $('#et-nueva', el).value.trim(); if (n) etiqueta(n, 'Sí'); };
+  $('#et-agregar', el).onclick = agregar;
+  $('#et-nueva', el).onkeydown = (e) => { if (e.key === 'Enter') agregar(); };
+  $('#nuevo-c', el).onclick = () => formComando();
+  el.querySelectorAll('[data-u]').forEach((t) => t.onclick = () => formUsuario(S.usuarios.find((u) => u.email === t.dataset.u)));
+  el.querySelectorAll('[data-cmd]').forEach((t) => t.onclick = () => formComando(S.comandos.find((c) => c.id === t.dataset.cmd)));
+}
+
+function formUsuario(u) {
+  const nuevo = !u;
+  const v = Object.assign({}, u || { rol: 'usuario', estado: 'Activo', comandos: '' });
+  if (!nuevo && v.estado === 'Pendiente') v.estado = 'Activo'; // al abrir un pendiente, se propone autorizarlo
+  formulario(nuevo ? 'Autorizar un email' : (u.nombre || u.email), [
+    nuevo ? { k: 'email', l: 'Email de su cuenta de Google', t: 'email', req: true, ancho: true }
+          : { k: 'email', l: 'Email', ancho: true, soloLectura: true },
+    { k: 'nombre', l: 'Nombre', ancho: true },
+    { k: 'rol', l: 'Nivel', t: 'select', op: ROLES, req: true },
+    { k: 'estado', l: 'Estado', t: 'select', op: ESTADOS_USUARIO.map((e) => [e, e]), req: true, ay: 'Bloqueado le corta el acceso.' },
+    { k: 'comandos', l: 'Comandos asignados', t: 'multi', op: S.comandos.map((c) => [c.id, c.nombre + ' · ' + c.sectores]), ancho: true,
+      ay: 'Para el nivel Usuario: puede tener uno o varios. Coordinación y Administración ven todos.' },
+  ], v, async (d) => {
+    if (!nuevo) d.email = u.email;
+    if (d.rol === 'usuario' && d.estado === 'Activo' && !lista(d.comandos).length) throw new Error('Asigná al menos un comando.');
+    const r = await api('guardarUsuario', d);
+    const i = S.usuarios.findIndex((x) => x.email === r.email);
+    if (i >= 0) S.usuarios[i] = r; else S.usuarios.push(r);
+    aviso('Acceso guardado');
+    return r;
+  });
+}
+
+function formComando(c) {
+  formulario(c ? c.nombre : 'Nuevo comando', [
+    { k: 'nombre', l: 'Nombre', req: true, ancho: true },
+    { k: 'sectores', l: 'Sectores', t: 'area', ancho: true },
+    { k: 'responsables', l: 'Responsables', ancho: true },
+  ], c || {}, async (d) => {
+    S.comandos = await api('guardarComando', d);
+    aviso('Comando guardado');
+    return S.comandos;
+  });
+}
+
 // ================================================================ Formularios y modal
 function upsert(col, r) { const i = S[col].findIndex((x) => x.id === r.id); if (i >= 0) S[col][i] = r; else S[col].push(r); }
 
@@ -742,7 +1149,7 @@ function modal(html, alAbrir) {
 function cerrarModal() { $('#modal-raiz').innerHTML = ''; document.body.style.overflow = ''; }
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') cerrarModal(); });
 
-function formulario(titulo, campos, valores, guardar, despues) {
+function formulario(titulo, campos, valores, guardar, despues, alAbrir) {
   const v = valores || {};
   const html = campos.map((c, n) => {
     if (c.sec) return `<div class="seccion">${esc(c.sec)}</div>`;
@@ -750,24 +1157,26 @@ function formulario(titulo, campos, valores, guardar, despues) {
     const ay = c.ay ? `<span class="ayuda">${esc(c.ay)}</span>` : '';
     const req = c.req ? ' required' : '';
     let input;
-    if (c.t === 'area') input = `<textarea name="${c.k}"${req}>${esc(val)}</textarea>`;
-    else if (c.t === 'select') input = `<select name="${c.k}"${req}><option value="">—</option>${c.op.map(([id, t]) => `<option value="${esc(id)}" ${id === val ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select>`;
+    const ph = c.ph ? ` placeholder="${esc(c.ph)}"` : '';
+    if (c.t === 'area') input = `<textarea name="${c.k}"${req}${ph}${c.alto ? ' class="alto"' : ''}>${esc(val)}</textarea>`;
+    else if (c.t === 'select') input = `<select name="${c.k}" data-actual="${esc(val)}"${req}><option value="">—</option>${c.op.map(([id, t]) => `<option value="${esc(id)}" ${id === val ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select>`;
     else if (c.t === 'multi') {
       const sel = lista(val);
       const ops = c.op.map((o) => Array.isArray(o) ? o : [o, o]);
       input = `<div class="opciones" data-multi="${c.k}">${ops.map(([id, t]) => `<button type="button" data-val="${esc(id)}" class="${sel.includes(id) ? 'si' : ''}">${esc(t)}</button>`).join('') || '<span class="ayuda">No hay opciones todavía.</span>'}</div>`;
-    } else input = `<input type="${c.t || 'text'}" name="${c.k}" value="${esc(val)}"${req}${c.t === 'number' ? ' min="0"' : ''}>`;
+    } else input = `<input type="${c.t || 'text'}" name="${c.k}" value="${esc(val)}"${req}${ph}${c.t === 'number' ? ' min="0"' : ''}${c.soloLectura ? ' readonly' : ''}>`;
     return `<label class="campo ${c.ancho ? 'ancho' : ''}">${esc(c.l)}${c.req ? ' *' : ''}${input}${ay}</label>`;
   }).join('');
   modal(`<h2>${esc(titulo)}</h2><form class="form" id="f">${html}</form>
     <div class="acciones"><button class="btn sec" data-cerrar>Cancelar</button><button class="btn" id="f-ok">Guardar</button></div>`, (r) => {
     r.querySelectorAll('[data-multi] button').forEach((b) => b.onclick = () => b.classList.toggle('si'));
+    if (alAbrir) alAbrir(r);
     r.querySelectorAll('[data-multi]').forEach((m) => m.closest('label').addEventListener('click', (e) => { if (e.target.tagName !== 'BUTTON') e.preventDefault(); }));
     $('#f-ok', r).onclick = async () => {
       const f = $('#f', r);
       if (!f.reportValidity()) return;
       const d = { id: v.id || '' };
-      if (!esCoord()) d.comando = S.usuario.comando;
+      if (!esCoord() && misComandos().length === 1) d.comando = misComandos()[0];
       if (v.comando && !d.comando) d.comando = v.comando;
       new FormData(f).forEach((val, k) => { d[k] = String(val).trim(); });
       r.querySelectorAll('[data-multi]').forEach((m) => { d[m.dataset.multi] = [...m.querySelectorAll('button.si')].map((b) => b.dataset.val).join(', '); });
@@ -791,19 +1200,24 @@ const DEMO_DB = (() => {
     'Escuelas, centros de estudiantes, educadores', 'Clubes, asociaciones civiles, ONG', 'Deportistas jóvenes',
   ].map((s, i) => ({ id: 'C' + (i + 1), nombre: 'Comando ' + (i + 1), sectores: s, responsables: '' }));
   return {
-    usuarios: [{ codigo: 'DEMO-COORD', nombre: 'Coordinación', rol: 'coordinacion', comando: '' },
-      { codigo: 'DEMO-C1', nombre: 'Comando 1', rol: 'comando', comando: 'C1' }],
+    usuarios: [
+      { email: 'admin@demo', nombre: 'Administración (demo)', rol: 'admin', comandos: '', estado: 'Activo', solicitado_en: '', autorizado_por: 'setup' },
+      { email: 'coordinacion@demo', nombre: 'Coordinación (demo)', rol: 'coordinacion', comandos: '', estado: 'Activo', solicitado_en: '', autorizado_por: 'admin@demo' },
+      { email: 'usuario@demo', nombre: 'Usuario (demo)', rol: 'usuario', comandos: 'C1, C10', estado: 'Activo', solicitado_en: '', autorizado_por: 'admin@demo' },
+      { email: 'persona.nueva@gmail.com', nombre: 'Persona que pidió acceso (demo)', rol: 'usuario', comandos: '', estado: 'Pendiente', solicitado_en: d(0), autorizado_por: '' },
+    ],
+    etiquetas: ETIQUETAS_BASE.map((e) => ({ nombre: e, activa: 'Sí' })),
     comandos,
     mesas: [
-      { id: 'm1', comando: 'C1', fecha: d(-16), hora: '19:00', lugar: 'Bar de ejemplo (Pichincha)', sector: 'Gastronómicos', conduce: 'Responsable C1', registra: 'Ana (ejemplo)', asistentes: '11', sub35: '8', nuevos: '6', ciudad: 'Se nota el cambio en la noche: volvió la gente a la calle.', barrio_sector: 'Cuesta conseguir personal formado en cocina y salón.', que_falta: 'Formación en oficios gastronómicos cerca de los barrios.', que_sigue: 'Una agenda gastronómica para los eventos grandes.', frases: '“Abrimos de nuevo los martes.”', ejes: 'Trabajo y talento, Ciudad que crece', etiquetas: 'empleo, formación, eventos', agradecimiento: d(-15), devolucion: '', encuentro: '', creado_en: d(-15) },
+      { id: 'm1', comando: 'C1', fecha: d(-16), hora: '19:00', lugar: 'Bar de ejemplo (Pichincha)', sector: 'Gastronómicos', conduce: 'Responsable C1', registra: 'Ana (ejemplo)', asistentes: '11', sub35: '8', nuevos: '6', ciudad: 'Se nota el cambio en la noche: volvió la gente a la calle.', barrio_sector: 'Cuesta conseguir personal formado en cocina y salón.', que_falta: 'Formación en oficios gastronómicos cerca de los barrios.', que_sigue: 'Una agenda gastronómica para los eventos grandes.', frases: '“Abrimos de nuevo los martes.”', minuta: '- Presentación: 11 personas, casi todos dueños o encargados de bares de Pichincha.\n- Ciudad: coinciden en que volvió la gente a la calle de noche.\n- Barrio: el problema principal es conseguir personal formado en cocina y salón.\n- Propuesta: formación en oficios gastronómicos cerca de los barrios, con prácticas en los locales.\n- Cierre: tres se ofrecen a recibir pasantes.', ejes: 'Trabajo y talento, Ciudad que crece', etiquetas: 'empleo, formación, eventos', agradecimiento: d(-15), devolucion: '', encuentro: '', creado_en: d(-15) },
       { id: 'm2', comando: 'C1', fecha: d(-2), hora: '18:30', lugar: 'Cafetería de ejemplo (Centro)', sector: 'Emprendedores gastronómicos', conduce: 'Responsable C1', registra: 'Juan (ejemplo)', asistentes: '9', sub35: '6', nuevos: '5', ciudad: 'Hay más movimiento los fines de semana largos.', barrio_sector: 'Los costos fijos ahogan a los que recién arrancan.', que_falta: 'Espacios compartidos de cocina para emprendedores.', que_sigue: 'Ferias gastronómicas en los parques.', frases: '', ejes: 'Ciudad que crece', etiquetas: 'comercio, eventos', agradecimiento: '', devolucion: '', encuentro: '', creado_en: d(-2) },
       { id: 'm3', comando: 'C10', fecha: d(-9), hora: '17:00', lugar: 'Escuela de ejemplo (zona oeste)', sector: 'Educadores', conduce: 'Responsable C10', registra: 'Lu (ejemplo)', asistentes: '13', sub35: '9', nuevos: '10', ciudad: 'Más tranquila, pero los chicos todavía tienen miedo de volver de noche.', barrio_sector: 'Faltan propuestas de oficios para los que terminan la secundaria.', que_falta: 'Prácticas laborales reales para los chicos.', que_sigue: 'Que los comercios del barrio reciban pasantes.', frases: '', ejes: 'Educación, Trabajo y talento', etiquetas: 'educación, jóvenes, formación', agradecimiento: d(-8), devolucion: '', encuentro: '', creado_en: d(-9) },
       { id: 'm4', comando: 'C12', fecha: d(4), hora: '19:30', lugar: 'Club de ejemplo (zona norte)', sector: 'Deportistas jóvenes', conduce: 'Responsable C12', registra: '', asistentes: '', sub35: '', nuevos: '', ciudad: '', barrio_sector: '', que_falta: '', que_sigue: '', frases: '', ejes: 'Capital del deporte', etiquetas: 'deporte', agradecimiento: '', devolucion: '', encuentro: '', creado_en: d(-1) },
     ],
     personas: [
-      { id: 'p1', comando: 'C1', nombre: 'Persona Ejemplo Uno', edad: '25 a 35', sector: 'Gastronomía', organizacion: 'Restaurante (ejemplo)', barrio: 'Pichincha', telefono: '', email: '', intereses: 'eventos, turismo', aporta: 'experiencia en cocina, puede tomar pasantes', busca: 'personal formado en cocina y salón', ejes: 'Trabajo y talento', mesas: 'm1', quiere_sumarse: 'Sí', permiso_contacto: 'Sí', permiso_presentar: 'Sí', notas: '' },
-      { id: 'p2', comando: 'C10', nombre: 'Persona Ejemplo Dos', edad: '36 a 45', sector: 'Educación', organizacion: 'Centro de formación en oficios (ejemplo)', barrio: 'Empalme Graneros', telefono: '', email: '', intereses: 'jóvenes, empleo', aporta: 'cursos de cocina y formación en oficios para jóvenes', busca: 'lugares para prácticas laborales de los estudiantes', ejes: 'Educación', mesas: 'm3', quiere_sumarse: 'Tal vez', permiso_contacto: 'Sí', permiso_presentar: 'Sí', notas: '' },
-      { id: 'p3', comando: 'C1', nombre: 'Persona Ejemplo Tres', edad: 'Menos de 25', sector: 'Emprendimiento gastronómico', organizacion: '', barrio: 'Centro', telefono: '', email: '', intereses: 'ferias, parques', aporta: 'organización de ferias', busca: 'cocina compartida para producir', ejes: 'Ciudad que crece', mesas: 'm2', quiere_sumarse: 'Sí', permiso_contacto: 'Sí', permiso_presentar: 'No', notas: '' },
+      { id: 'p1', comando: 'C1', nombre: 'Persona Ejemplo Uno', fecha_nacimiento: '1992-05-14', sector: 'Gastronomía', organizacion: 'Restaurante (ejemplo)', distrito: 'Centro', barrio: 'Pichincha / Alberto Olmedo', telefono: '', email: '', intereses: 'eventos, turismo', aporta: 'experiencia en cocina, puede tomar pasantes', busca: 'personal formado en cocina y salón', ejes: 'Trabajo y talento', mesas: 'm1', quiere_sumarse: 'Sí', permiso_presentar: 'Sí', notas: '' },
+      { id: 'p2', comando: 'C10', nombre: 'Persona Ejemplo Dos', fecha_nacimiento: '1983-09-02', sector: 'Educación', organizacion: 'Centro de formación en oficios (ejemplo)', distrito: 'Noroeste', barrio: 'Empalme Graneros', telefono: '', email: '', intereses: 'jóvenes, empleo', aporta: 'cursos de cocina y formación en oficios para jóvenes', busca: 'lugares para prácticas laborales de los estudiantes', ejes: 'Educación', mesas: 'm3', quiere_sumarse: 'Tal vez', permiso_presentar: 'Sí', notas: '' },
+      { id: 'p3', comando: 'C1', nombre: 'Persona Ejemplo Tres', fecha_nacimiento: '2003-01-20', sector: 'Emprendimiento gastronómico', organizacion: '', distrito: 'Centro', barrio: 'Centro', telefono: '', email: '', intereses: 'ferias, parques', aporta: 'organización de ferias', busca: 'cocina compartida para producir', ejes: 'Ciudad que crece', mesas: 'm2', quiere_sumarse: 'Sí', permiso_presentar: 'No', notas: '' },
     ],
     ideas: [
       { id: 'i1', comando: 'C1', mesa_id: 'm1', titulo: 'Escuela de oficios gastronómicos en los barrios', descripcion: 'Formación en cocina y salón con prácticas en restaurantes.', eje: 'Trabajo y talento', etiquetas: 'formación, empleo', persona_id: 'p1', responsable: '', estado: 'Recibida', actualizado_en: d(-15) },
@@ -811,33 +1225,56 @@ const DEMO_DB = (() => {
       { id: 'i3', comando: 'C1', mesa_id: 'm2', titulo: 'Ferias gastronómicas en los parques', descripcion: 'Circuito mensual de ferias con emprendedores.', eje: 'Ciudad que crece', etiquetas: 'eventos, comercio', persona_id: 'p3', responsable: '', estado: 'Recibida', actualizado_en: d(-2) },
     ],
     cruces: [],
+    actividades: [{ id: 'a1', comando: 'C1', nombre: 'Encuentro de la red (ejemplo)', tipo: 'Encuentro', fecha: d(-6), lugar: 'Club de ejemplo' }],
+    asistencias: [{ id: 's1', comando: 'C1', persona_id: 'p1', actividad_id: 'a1', estado: 'Asistió', notas: '' },
+      { id: 's2', comando: 'C1', persona_id: 'p3', actividad_id: 'a1', estado: 'No asistió', notas: '' }],
   };
 })();
 
 function demoApi(accion, d) {
   const db = DEMO_DB;
-  const u = db.usuarios.find((x) => x.codigo === S.codigo);
-  if (!u) return Promise.reject(new Error('Código inválido o inactivo.'));
-  const coord = u.rol === 'coordinacion';
-  const mio = (x) => coord || x.comando === u.comando;
+  const u = db.usuarios.find((x) => x.email === S.token);
+  if (!u) return Promise.reject(new Error('Usuario de demostración inválido.'));
+  if (u.estado !== 'Activo') return accion === 'ingresar' ? Promise.resolve({ email: u.email, nombre: u.nombre, estado: u.estado }) : Promise.reject(new Error('Tu cuenta todavía no está autorizada.'));
+  const coord = u.rol === 'coordinacion' || u.rol === 'admin';
+  const admin = u.rol === 'admin';
+  const propios = lista(u.comandos);
+  const puede = (c) => coord || propios.includes(c);
+  const mio = (x) => puede(x.comando);
   const id = () => Math.random().toString(36).slice(2, 12);
   const ahora = () => hoy() + 'T' + new Date().toTimeString().slice(0, 5);
+  const soloAdmin = () => { if (!admin) throw new Error('Solo la administración puede hacer esto.'); };
   const guardar = (col, x) => {
-    if (!coord) x.comando = u.comando;
-    if (x.id) { const i = db[col].findIndex((y) => y.id === x.id); if (i < 0 || !mio(db[col][i])) throw new Error('Ese registro no es de tu comando.'); db[col][i] = Object.assign({}, db[col][i], x, { actualizado_en: ahora() }); return db[col][i]; }
+    if (!x.comando && !coord && propios.length === 1) x.comando = propios[0];
+    if (x.id) {
+      const i = db[col].findIndex((y) => y.id === x.id);
+      if (i < 0 || !mio(db[col][i])) throw new Error('Ese registro no es de tus comandos.');
+      if (x.comando && !puede(x.comando)) throw new Error('No tenés asignado ese comando.');
+      db[col][i] = Object.assign({}, db[col][i], x, { actualizado_en: ahora() }); return db[col][i];
+    }
     if (!x.comando) throw new Error('Falta indicar el comando.');
-    const n = Object.assign({}, x, { id: id(), creado_por: u.nombre, creado_en: ahora(), actualizado_en: ahora() }); db[col].push(n); return n;
+    if (!puede(x.comando)) throw new Error('No tenés asignado ese comando.');
+    const n = Object.assign({}, x, { id: id(), creado_por: u.email, creado_en: ahora(), actualizado_en: ahora() }); db[col].push(n); return n;
   };
   const copia = (o) => JSON.parse(JSON.stringify(o));
   try {
     let r;
     switch (accion) {
-      case 'ingresar': r = { nombre: u.nombre, rol: u.rol, comando: u.comando, comandos: db.comandos }; break;
-      case 'cargar': r = { comandos: db.comandos, mesas: db.mesas.filter(mio), personas: db.personas.filter(mio), ideas: db.ideas.filter(mio), cruces: coord ? db.cruces : [] }; break;
+      case 'ingresar': r = { email: u.email, nombre: u.nombre, rol: u.rol, estado: u.estado, misComandos: propios, comandos: db.comandos, etiquetas: db.etiquetas }; break;
+      case 'cargar': r = { comandos: db.comandos, etiquetas: db.etiquetas, mesas: db.mesas.filter(mio), personas: db.personas.filter(mio), ideas: db.ideas.filter(mio), cruces: coord ? db.cruces : [], actividades: db.actividades.filter(mio), asistencias: db.asistencias.filter(mio) }; break;
       case 'guardarMesa': r = guardar('mesas', d); break;
-      case 'guardarPersona': if (d.permiso_contacto !== 'Sí') { d.telefono = ''; d.email = ''; } r = guardar('personas', d); break;
+      case 'guardarPersona': r = guardar('personas', d); break;
+      case 'guardarActividad': if (!d.nombre || !d.fecha) throw new Error('La actividad necesita nombre y fecha.'); r = guardar('actividades', d); break;
+      case 'guardarAsistencia': {
+        const p = db.personas.find((x) => x.id === d.persona_id), a = db.actividades.find((x) => x.id === d.actividad_id);
+        if (!p || !a) throw new Error('Falta la persona o la actividad.');
+        if (!mio(p)) throw new Error('Esa persona no es de tus comandos.');
+        const previa = db.asistencias.find((x) => x.persona_id === p.id && x.actividad_id === a.id);
+        if (previa) { previa.estado = d.estado; r = previa; } else { r = { id: id(), comando: p.comando, persona_id: p.id, actividad_id: a.id, estado: d.estado, notas: '' }; db.asistencias.push(r); }
+        break;
+      }
       case 'guardarIdea': r = guardar('ideas', d); break;
-      case 'seguimiento': { const m = db.mesas.find((x) => x.id === d.mesa_id); if (!m || !mio(m)) throw new Error('Esa mesa no es de tu comando.'); m[d.paso] = d.valor === '' ? '' : (d.valor || hoy()); r = m; break; }
+      case 'seguimiento': { const m = db.mesas.find((x) => x.id === d.mesa_id); if (!m || !mio(m)) throw new Error('Esa mesa no es de tus comandos.'); m[d.paso] = d.valor === '' ? '' : (d.valor || hoy()); r = m; break; }
       case 'buscarEnLaRed': { const q = norm(d.texto); r = q.length < 3 ? [] : db.personas.filter((p) => norm(p.nombre).includes(q)).map((p) => ({ nombre: p.nombre, comando: p.comando })); break; }
       case 'crearCruce': {
         if (!coord) throw new Error('Solo la coordinación arma los cruces.');
@@ -846,10 +1283,37 @@ function demoApi(accion, d) {
         if (!String(d.motivo || '').trim()) throw new Error('Falta el motivo del cruce.');
         const k = [d.a_id, d.b_id].sort().join('|');
         if (db.cruces.some((c) => [c.a_id, c.b_id].sort().join('|') === k)) throw new Error('Ya hay un cruce entre estos dos.');
-        r = { id: id(), tipo: '', a_id: d.a_id, b_id: d.b_id, motivo: d.motivo, origen: 'Manual', estado: 'Propuesto', creado_por: u.nombre, revisado_por: '', creado_en: ahora(), actualizado_en: ahora() };
+        r = { id: id(), tipo: '', a_id: d.a_id, b_id: d.b_id, motivo: d.motivo, origen: 'Manual', estado: 'Propuesto', creado_por: u.email, revisado_por: '', creado_en: ahora(), actualizado_en: ahora() };
         db.cruces.push(r); break;
       }
-      case 'guardarCruce': { if (!coord) throw new Error('Solo la coordinación revisa los cruces.'); const c = db.cruces.find((x) => x.id === d.id); c.estado = d.estado; c.revisado_por = u.nombre; r = c; break; }
+      case 'guardarCruce': { if (!coord) throw new Error('Solo la coordinación revisa los cruces.'); const c = db.cruces.find((x) => x.id === d.id); c.estado = d.estado; c.revisado_por = u.email; r = c; break; }
+      case 'listarUsuarios': soloAdmin(); r = db.usuarios; break;
+      case 'guardarUsuario': {
+        soloAdmin();
+        const email = String(d.email || '').trim().toLowerCase();
+        if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw new Error('Email inválido.');
+        const previo = db.usuarios.find((x) => x.email === email);
+        if (previo && previo.rol === 'admin' && (d.rol !== 'admin' || d.estado !== 'Activo') && !db.usuarios.some((x) => x.rol === 'admin' && x.estado === 'Activo' && x.email !== email)) throw new Error('Tiene que quedar al menos un administrador activo.');
+        const cambios = { nombre: d.nombre || (previo && previo.nombre) || email, rol: d.rol, comandos: d.comandos, estado: d.estado, autorizado_por: u.email };
+        if (previo) Object.assign(previo, cambios); else db.usuarios.push(Object.assign({ email, solicitado_en: '' }, cambios));
+        r = db.usuarios.find((x) => x.email === email); break;
+      }
+      case 'guardarEtiqueta': {
+        soloAdmin();
+        const nombre = String(d.nombre || '').trim().replace(/,/g, ' ');
+        if (!nombre) throw new Error('La etiqueta necesita un nombre.');
+        const previa = db.etiquetas.find((e) => norm(e.nombre) === norm(nombre));
+        if (previa) previa.activa = d.activa === 'No' ? 'No' : 'Sí'; else db.etiquetas.push({ nombre, activa: 'Sí' });
+        r = db.etiquetas; break;
+      }
+      case 'guardarComando': {
+        soloAdmin();
+        if (!String(d.nombre || '').trim()) throw new Error('El comando necesita un nombre.');
+        const c = db.comandos.find((x) => x.id === d.id);
+        if (c) Object.assign(c, { nombre: d.nombre, sectores: d.sectores, responsables: d.responsables });
+        else db.comandos.push({ id: 'C' + (db.comandos.length + 1), nombre: d.nombre, sectores: d.sectores || '', responsables: d.responsables || '' });
+        r = db.comandos; break;
+      }
       default: throw new Error('Acción desconocida.');
     }
     return new Promise((ok) => setTimeout(() => ok(copia(r)), 120));
@@ -861,9 +1325,14 @@ function norm(t) { return String(t || '').toLowerCase().normalize('NFD').replace
 // ================================================================ Arranque
 (async function () {
   $('#ingreso').classList.remove('oculto');
-  if (DEMO) { $('#form-ingreso').classList.add('oculto'); $('#ingreso-demo').classList.remove('oculto'); return; }
-  const c = leerSesion();
-  if (c) { try { await ingresar(c); } catch (e) { borrarSesion(); } }
+  if (DEMO) { $('#ingreso-demo').classList.remove('oculto'); return; }
+  $('#ingreso-real').classList.remove('oculto');
+  iniciarGoogle();
+  const ses = leerSesion();
+  if (ses && ses.token) {
+    S.token = ses.token; S.destino = ses.destino || 'usuario';
+    try { await ingresar(); } catch (e) { borrarSesion(); S.token = ''; }
+  }
 })();
 </script>
 </body>
