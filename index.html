@@ -229,9 +229,9 @@ textarea.alto { min-height: 220px; }
     <div id="ingreso-demo" class="oculto">
       <p>Modo demostración: no hay datos reales. Elegí cómo entrar.</p>
       <div class="fila" style="justify-content:center">
-        <button class="btn" data-demo="usuario@demo">Usuario</button>
-        <button class="btn sec" data-demo="coordinacion@demo">Coordinación</button>
-        <button class="btn sec" data-demo="admin@demo" data-dest="admin">Administración</button>
+        <button class="btn" data-demo="usuario@demo.ar">Usuario</button>
+        <button class="btn sec" data-demo="coordinacion@demo.ar">Coordinación</button>
+        <button class="btn sec" data-demo="admin@demo.ar" data-dest="admin">Administración</button>
       </div>
     </div>
     <div id="ingreso-pendiente" class="oculto"></div>
@@ -1077,7 +1077,7 @@ async function vAdmin(el) {
       <div class="fila" style="margin-top:12px"><input type="text" id="et-nueva" placeholder="Nueva etiqueta" style="max-width:260px"><button class="btn chico" id="et-agregar">Agregar</button></div>
     </div>
     <div class="fila entre"><h3>Comandos</h3><button class="btn sec chico" id="nuevo-c">+ Nuevo comando</button></div>
-    <div class="lista">${S.comandos.map((c) => { const n = S.usuarios.filter((u) => u.estado === 'Activo' && u.rol === 'usuario' && lista(u.comandos).includes(c.id)).length; return `
+    <div class="lista">${S.comandos.length ? '' : '<div class="vacio">Todavía no hay comandos. Creá el primero con «+ Nuevo comando».</div>'}${S.comandos.map((c) => { const n = S.usuarios.filter((u) => u.estado === 'Activo' && u.rol === 'usuario' && lista(u.comandos).includes(c.id)).length; return `
       <div class="tarjeta click" data-cmd="${esc(c.id)}">
         <div class="fila entre"><div class="tit">${esc(c.nombre)}</div><span class="meta">${n} usuario${n === 1 ? '' : 's'}</span></div>
         <div class="meta">${esc(c.sectores)}</div>
@@ -1109,16 +1109,24 @@ function formUsuario(u) {
     { k: 'nombre', l: 'Nombre', ancho: true },
     { k: 'rol', l: 'Nivel', t: 'select', op: ROLES, req: true },
     { k: 'estado', l: 'Estado', t: 'select', op: ESTADOS_USUARIO.map((e) => [e, e]), req: true, ay: 'Bloqueado le corta el acceso.' },
-    { k: 'comandos', l: 'Comandos asignados', t: 'multi', op: S.comandos.map((c) => [c.id, c.nombre + ' · ' + c.sectores]), ancho: true,
-      ay: 'Para el nivel Usuario: puede tener uno o varios. Coordinación y Administración ven todos.' },
+    { k: 'comandos', l: 'Comandos asignados', t: 'multi', op: S.comandos.map((c) => [c.id, c.nombre + (c.sectores ? ' · ' + c.sectores : '')]), ancho: true,
+      ay: 'Puede tener uno o varios.' },
   ], v, async (d) => {
     if (!nuevo) d.email = u.email;
+    if (d.rol !== 'usuario') d.comandos = '';
     if (d.rol === 'usuario' && d.estado === 'Activo' && !lista(d.comandos).length) throw new Error('Asigná al menos un comando.');
     const r = await api('guardarUsuario', d);
     const i = S.usuarios.findIndex((x) => x.email === r.email);
     if (i >= 0) S.usuarios[i] = r; else S.usuarios.push(r);
     aviso('Acceso guardado');
     return r;
+  }, null, (r) => {
+    // Los comandos solo se asignan al nivel Usuario: Coordinación y Administración ven todos.
+    const rol = $('select[name=rol]', r), caja = $('[data-multi=comandos]', r).closest('label');
+    const nota = document.createElement('div'); nota.className = 'meta ancho'; nota.textContent = 'Este nivel ve todos los comandos: no hace falta asignarle ninguno.';
+    caja.after(nota);
+    const pintar = () => { const usr = rol.value === 'usuario'; caja.classList.toggle('oculto', !usr); nota.classList.toggle('oculto', usr); };
+    rol.addEventListener('change', pintar); pintar();
   });
 }
 
@@ -1131,7 +1139,26 @@ function formComando(c) {
     S.comandos = await api('guardarComando', d);
     aviso('Comando guardado');
     return S.comandos;
+  }, null, (r) => {
+    if (!c) return;
+    const b = document.createElement('button');
+    b.className = 'btn peligro'; b.textContent = 'Eliminar comando'; b.style.marginRight = 'auto';
+    b.onclick = async () => {
+      if (!confirmarEnModal(b, '¿Eliminar ' + c.nombre + '? Solo se puede si todavía no tiene datos.')) return;
+      try { S.comandos = await api('eliminarComando', { id: c.id }); cerrarModal(); render(); aviso('Comando eliminado'); }
+      catch (e) { aviso(e.message, true); }
+    };
+    $('.acciones', r).prepend(b);
   });
+}
+
+/** Pide confirmación con un segundo toque en el mismo botón (sin ventanas emergentes). */
+function confirmarEnModal(boton, texto) {
+  if (boton.dataset.confirmar) return true;
+  boton.dataset.confirmar = '1'; boton.textContent = 'Tocá de nuevo para eliminar';
+  aviso(texto, true);
+  setTimeout(() => { delete boton.dataset.confirmar; boton.textContent = 'Eliminar comando'; }, 4000);
+  return false;
 }
 
 // ================================================================ Formularios y modal
@@ -1201,9 +1228,9 @@ const DEMO_DB = (() => {
   ].map((s, i) => ({ id: 'C' + (i + 1), nombre: 'Comando ' + (i + 1), sectores: s, responsables: '' }));
   return {
     usuarios: [
-      { email: 'admin@demo', nombre: 'Administración (demo)', rol: 'admin', comandos: '', estado: 'Activo', solicitado_en: '', autorizado_por: 'setup' },
-      { email: 'coordinacion@demo', nombre: 'Coordinación (demo)', rol: 'coordinacion', comandos: '', estado: 'Activo', solicitado_en: '', autorizado_por: 'admin@demo' },
-      { email: 'usuario@demo', nombre: 'Usuario (demo)', rol: 'usuario', comandos: 'C1, C10', estado: 'Activo', solicitado_en: '', autorizado_por: 'admin@demo' },
+      { email: 'admin@demo.ar', nombre: 'Administración (demo)', rol: 'admin', comandos: '', estado: 'Activo', solicitado_en: '', autorizado_por: 'setup' },
+      { email: 'coordinacion@demo.ar', nombre: 'Coordinación (demo)', rol: 'coordinacion', comandos: '', estado: 'Activo', solicitado_en: '', autorizado_por: 'admin@demo.ar' },
+      { email: 'usuario@demo.ar', nombre: 'Usuario (demo)', rol: 'usuario', comandos: 'C1, C10', estado: 'Activo', solicitado_en: '', autorizado_por: 'admin@demo.ar' },
       { email: 'persona.nueva@gmail.com', nombre: 'Persona que pidió acceso (demo)', rol: 'usuario', comandos: '', estado: 'Pendiente', solicitado_en: d(0), autorizado_por: '' },
     ],
     etiquetas: ETIQUETAS_BASE.map((e) => ({ nombre: e, activa: 'Sí' })),
@@ -1294,7 +1321,7 @@ function demoApi(accion, d) {
         if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw new Error('Email inválido.');
         const previo = db.usuarios.find((x) => x.email === email);
         if (previo && previo.rol === 'admin' && (d.rol !== 'admin' || d.estado !== 'Activo') && !db.usuarios.some((x) => x.rol === 'admin' && x.estado === 'Activo' && x.email !== email)) throw new Error('Tiene que quedar al menos un administrador activo.');
-        const cambios = { nombre: d.nombre || (previo && previo.nombre) || email, rol: d.rol, comandos: d.comandos, estado: d.estado, autorizado_por: u.email };
+        const cambios = { nombre: d.nombre || (previo && previo.nombre) || email, rol: d.rol, comandos: d.rol === 'usuario' ? d.comandos : '', estado: d.estado, autorizado_por: u.email };
         if (previo) Object.assign(previo, cambios); else db.usuarios.push(Object.assign({ email, solicitado_en: '' }, cambios));
         r = db.usuarios.find((x) => x.email === email); break;
       }
@@ -1306,12 +1333,19 @@ function demoApi(accion, d) {
         if (previa) previa.activa = d.activa === 'No' ? 'No' : 'Sí'; else db.etiquetas.push({ nombre, activa: 'Sí' });
         r = db.etiquetas; break;
       }
+      case 'eliminarComando': {
+        soloAdmin();
+        const usado = ['mesas', 'personas', 'ideas', 'actividades'].filter((k) => db[k].some((f) => f.comando === d.id));
+        if (usado.length) throw new Error('No se puede eliminar: ya tiene datos cargados (' + usado.join(', ') + ').');
+        db.usuarios.forEach((x) => { x.comandos = lista(x.comandos).filter((c) => c !== d.id).join(', '); });
+        db.comandos = db.comandos.filter((c) => c.id !== d.id); r = db.comandos; break;
+      }
       case 'guardarComando': {
         soloAdmin();
         if (!String(d.nombre || '').trim()) throw new Error('El comando necesita un nombre.');
         const c = db.comandos.find((x) => x.id === d.id);
         if (c) Object.assign(c, { nombre: d.nombre, sectores: d.sectores, responsables: d.responsables });
-        else db.comandos.push({ id: 'C' + (db.comandos.length + 1), nombre: d.nombre, sectores: d.sectores || '', responsables: d.responsables || '' });
+        else db.comandos.push({ id: 'C' + (db.comandos.reduce((m, x) => Math.max(m, +String(x.id).replace(/\D/g, '') || 0), 0) + 1), nombre: d.nombre, sectores: d.sectores || '', responsables: d.responsables || '' });
         r = db.comandos; break;
       }
       default: throw new Error('Acción desconocida.');
