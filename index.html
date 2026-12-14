@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>#RedDeIdeas · Mesas de escucha</title>
+<meta name="theme-color" content="#0b3f37">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="icono.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="config.js"></script>
+<style>
+:root {
+  --bg1: #0f5d47; --bg2: #08322f;
+  --verde: #2be37a; --lima: #7cfc3a; --teal: #1fb59e;
+  --txt: #ffffff; --sub: #b6d8cb; --tenue: #7fa99b;
+  --card: rgba(255,255,255,.06); --card2: rgba(255,255,255,.1);
+  --borde: rgba(255,255,255,.13); --campo: rgba(0,0,0,.22);
+  --aviso: #ffd166; --alerta: #ff8f70;
+  --r: 16px;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; }
+html { background: var(--bg2); }
+body {
+  font-family: 'Barlow', system-ui, sans-serif; color: var(--txt); font-size: 16px; line-height: 1.45;
+  background: radial-gradient(1200px 600px at 10% -10%, rgba(43,227,122,.12), transparent 60%),
+              linear-gradient(170deg, var(--bg1) 0, var(--bg2) 900px, var(--bg2) 100%);
+  min-height: 100vh;
+}
+button, input, select, textarea { font: inherit; color: inherit; }
+a { color: var(--verde); }
+.oculto { display: none !important; }
+
+/* ---------- Marca */
+.marca { display: flex; align-items: center; gap: 12px; }
+.marca img { width: 44px; height: 44px; border-radius: 12px; }
+.palabra { font-size: 24px; letter-spacing: -.2px; line-height: 1; }
+.palabra .h { color: var(--verde); font-weight: 300; }
+.palabra .b { font-weight: 800; }
+.palabra .l { font-weight: 300; }
+.bajada { color: var(--sub); font-size: 13px; margin-top: 3px; letter-spacing: .3px; text-transform: uppercase; }
+
+/* ---------- Ingreso */
+#ingreso { min-height: 100vh; display: grid; place-items: center; padding: 24px; }
+.caja-ingreso { width: 100%; max-width: 420px; text-align: center; }
+.caja-ingreso .logo { width: 220px; height: 220px; border-radius: 28px; box-shadow: 0 20px 60px rgba(0,0,0,.35); }
+.caja-ingreso .palabra { font-size: 40px; margin-top: 18px; }
+.caja-ingreso p { color: var(--sub); }
+.caja-ingreso form { display: grid; gap: 12px; margin-top: 18px; }
+
+/* ---------- Estructura */
+header.top {
+  position: sticky; top: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; padding: 12px 20px; background: rgba(8,50,47,.82); backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--borde);
+}
+.quien { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--sub); }
+.quien b { color: var(--txt); font-weight: 600; }
+nav.tabs { display: flex; gap: 6px; padding: 14px 20px 0; max-width: 1100px; margin: 0 auto; flex-wrap: wrap; }
+nav.tabs button {
+  border: 1px solid var(--borde); background: transparent; padding: 8px 16px; border-radius: 999px;
+  cursor: pointer; color: var(--sub); font-weight: 600;
+}
+nav.tabs button.activa { background: var(--verde); color: #05301d; border-color: var(--verde); box-shadow: 0 0 22px rgba(43,227,122,.35); }
+main { max-width: 1100px; margin: 0 auto; padding: 18px 20px 110px; }
+.demo { background: rgba(255,209,102,.12); border: 1px solid rgba(255,209,102,.4); color: var(--aviso);
+  padding: 8px 14px; border-radius: 12px; font-size: 14px; margin-bottom: 14px; }
+
+h2 { font-size: 26px; margin: 6px 0 4px; font-weight: 800; }
+h3 { font-size: 18px; margin: 22px 0 10px; font-weight: 700; }
+.sub { color: var(--sub); margin: 0 0 16px; }
+.fila { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.entre { justify-content: space-between; }
+
+/* ---------- Tarjetas */
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 14px 0 6px; }
+.kpi { background: var(--card); border: 1px solid var(--borde); border-radius: var(--r); padding: 14px 16px; }
+.kpi .n { font-size: 34px; font-weight: 800; line-height: 1.1; }
+.kpi .t { color: var(--sub); font-size: 14px; }
+.kpi .n.verde { color: var(--verde); }
+.lista { display: grid; gap: 10px; }
+.tarjeta {
+  background: var(--card); border: 1px solid var(--borde); border-radius: var(--r); padding: 14px 16px;
+  transition: border-color .15s, background .15s;
+}
+.tarjeta.click { cursor: pointer; }
+.tarjeta.click:hover { border-color: rgba(43,227,122,.55); background: var(--card2); }
+.tarjeta .tit { font-weight: 700; font-size: 17px; }
+.tarjeta .meta { color: var(--sub); font-size: 14px; }
+.vacio { color: var(--tenue); padding: 18px; border: 1px dashed var(--borde); border-radius: var(--r); text-align: center; }
+
+/* ---------- Chips y estados */
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.chip { font-size: 13px; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--borde); color: var(--sub); }
+.chip.eje { border-color: rgba(31,181,158,.6); color: #8ff0de; }
+.estado { font-size: 13px; font-weight: 600; padding: 3px 10px; border-radius: 999px; white-space: nowrap; }
+.st-hecho { background: rgba(43,227,122,.16); color: var(--verde); }
+.st-pend { background: rgba(31,181,158,.14); color: #8ff0de; }
+.st-prox { background: rgba(255,209,102,.16); color: var(--aviso); }
+.st-venc { background: rgba(255,143,112,.16); color: var(--alerta); }
+.st-gris { background: rgba(255,255,255,.08); color: var(--sub); }
+
+/* ---------- Botones */
+.btn {
+  border: 0; border-radius: 999px; padding: 10px 18px; font-weight: 700; cursor: pointer;
+  background: var(--verde); color: #05301d; box-shadow: 0 0 20px rgba(43,227,122,.28);
+}
+.btn:hover { background: var(--lima); }
+.btn:disabled { opacity: .55; cursor: wait; }
+.btn.sec { background: transparent; color: var(--txt); border: 1px solid var(--borde); box-shadow: none; }
+.btn.sec:hover { border-color: var(--verde); color: var(--verde); }
+.btn.chico { padding: 5px 12px; font-size: 14px; }
+.btn.peligro { background: transparent; color: var(--alerta); border: 1px solid rgba(255,143,112,.5); box-shadow: none; }
+
+/* ---------- Campos */
+input[type=text], input[type=date], input[type=time], input[type=number], input[type=email], input[type=tel],
+input[type=search], input[type=password], select, textarea {
+  width: 100%; background: var(--campo); border: 1px solid var(--borde); border-radius: 12px;
+  padding: 10px 12px; outline: none;
+}
+select option { color: #000; }
+textarea { min-height: 84px; resize: vertical; }
+input:focus, select:focus, textarea:focus { border-color: var(--verde); box-shadow: 0 0 0 3px rgba(43,227,122,.18); }
+label.campo { display: grid; gap: 6px; font-size: 14px; color: var(--sub); font-weight: 600; }
+label.campo .ayuda { font-weight: 400; color: var(--tenue); font-size: 13px; }
+.form { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 14px; }
+.form .ancho { grid-column: 1 / -1; }
+.form .seccion { grid-column: 1 / -1; color: var(--verde); font-weight: 800; text-transform: uppercase; font-size: 13px; letter-spacing: .6px; margin-top: 8px; border-top: 1px solid var(--borde); padding-top: 12px; }
+.opciones { display: flex; flex-wrap: wrap; gap: 6px; }
+.opciones button {
+  border: 1px solid var(--borde); background: transparent; border-radius: 999px; padding: 5px 12px; cursor: pointer;
+  color: var(--sub); font-size: 14px;
+}
+.opciones button.si { background: rgba(43,227,122,.18); border-color: var(--verde); color: var(--txt); }
+.buscador { max-width: 360px; }
+
+/* ---------- Modal */
+.velo { position: fixed; inset: 0; background: rgba(2,20,18,.7); z-index: 50; display: flex; align-items: flex-start; justify-content: center; padding: 30px 14px; overflow-y: auto; }
+.modal { background: linear-gradient(160deg, #0f4f40, #0a3a33); border: 1px solid var(--borde); border-radius: 20px; width: 100%; max-width: 760px; padding: 20px 22px 22px; box-shadow: 0 30px 80px rgba(0,0,0,.5); }
+.modal h2 { margin-top: 0; }
+.acciones { display: flex; gap: 10px; justify-content: flex-end; margin-top: 18px; flex-wrap: wrap; }
+.bloque { background: rgba(0,0,0,.16); border-radius: 12px; padding: 10px 12px; margin-top: 8px; }
+.bloque .lab { color: var(--verde); font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .5px; }
+.bloque p { margin: 4px 0 0; white-space: pre-wrap; }
+
+/* ---------- Seguimiento */
+.seg { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+.seg button { border: 0; cursor: pointer; }
+.pend-item { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; }
+
+/* ---------- Cruces */
+.cruce .par { display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: center; }
+.cruce .nodo { background: rgba(0,0,0,.18); border-radius: 12px; padding: 8px 10px; }
+.cruce .nodo .tipo { font-size: 12px; color: var(--verde); font-weight: 800; text-transform: uppercase; letter-spacing: .5px; }
+.cruce .enlace { width: 46px; height: 2px; background: linear-gradient(90deg, var(--teal), var(--lima)); position: relative; }
+.cruce .enlace::after { content: ''; position: absolute; left: 50%; top: 50%; width: 10px; height: 10px; margin: -5px; border-radius: 50%; background: #fff; box-shadow: 0 0 12px var(--verde); }
+.cruce .motivo { margin: 10px 0 0; color: var(--sub); }
+
+.toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: #062a24; border: 1px solid var(--verde); color: var(--txt); padding: 10px 18px; border-radius: 999px; z-index: 80; box-shadow: 0 10px 30px rgba(0,0,0,.4); }
+.toast.error { border-color: var(--alerta); }
+
+@media (max-width: 640px) {
+  .form { grid-template-columns: 1fr; }
+  nav.tabs { position: fixed; bottom: 0; left: 0; right: 0; z-index: 30; padding: 8px; gap: 4px; background: rgba(8,50,47,.95); border-top: 1px solid var(--borde); flex-wrap: nowrap; overflow-x: auto; }
+  nav.tabs button { padding: 8px 12px; font-size: 14px; flex: 0 0 auto; }
+  .quien .nombre { display: none; }
+  .palabra { font-size: 20px; }
+  .cruce .par { grid-template-columns: 1fr; }
+  .cruce .enlace { width: 2px; height: 22px; margin: 0 auto; background: linear-gradient(180deg, var(--teal), var(--lima)); }
+}
+/* ---------- Red de ideas: filtros */
+.filtros { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr 1fr; gap: 10px; margin-bottom: 6px; }
+.filtros .fila { grid-column: 1 / -1; gap: 18px; }
+.dos { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+.item-red { display: grid; grid-template-columns: auto 1fr; gap: 10px; cursor: pointer; }
+.item-red input { width: 18px; height: 18px; margin-top: 3px; accent-color: var(--verde); }
+.item-red.marcada { border-color: var(--verde); background: rgba(43,227,122,.1); }
+.barra-sel { position: sticky; bottom: 14px; z-index: 25; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+  margin-top: 16px; padding: 10px 14px; border-radius: 14px; background: #062a24; border: 1px solid var(--verde); box-shadow: 0 10px 30px rgba(0,0,0,.4); }
+@media (max-width: 900px) { .filtros { grid-template-columns: 1fr 1fr; } .filtros input[type=search]:first-child { grid-column: 1 / -1; } }
+@media (max-width: 640px) { .dos { grid-template-columns: 1fr; } .filtros { grid-template-columns: 1fr; } .barra-sel { bottom: 74px; } }
+</style>
+</head>
+<body>
+
+<!-- ============ Ingreso ============ -->
+<section id="ingreso" class="oculto">
+  <div class="caja-ingreso">
+    <img class="logo" src="logo.jpg" alt="#RedDeIdeas">
+    <div class="palabra"><span class="h">#</span><span class="b">Red</span><span class="l">De</span><span class="b">Ideas</span></div>
+    <p>Mesas de escucha · Equipo de Pablo Javkin</p>
+    <form id="form-ingreso">
+      <input type="password" id="codigo" placeholder="Código de acceso" autocomplete="current-password" required>
+      <button class="btn" type="submit">Entrar</button>
+    </form>
+    <div id="ingreso-demo" class="oculto">
+      <p>Modo demostración: no hay datos reales. Elegí cómo entrar.</p>
+      <div class="fila" style="justify-content:center">
+        <button class="btn" data-demo="coord">Como coordinación</button>
+        <button class="btn sec" data-demo="C1">Como Comando 1</button>
+      </div>
+    </div>
+    <p id="ingreso-error" class="oculto" style="color:var(--alerta)"></p>
+  </div>
+</section>
+
+<!-- ============ App ============ -->
+<section id="app" class="oculto">
+  <header class="top">
+    <div class="marca">
+      <img src="icono.png" alt="">
+      <div>
+        <div class="palabra"><span class="h">#</span><span class="b">Red</span><span class="l">De</span><span class="b">Ideas</span></div>
+        <div class="bajada">Mesas de escucha</div>
+      </div>
+    </div>
+    <div class="quien">
+      <span class="nombre">Hola, <b id="quien-nombre"></b></span>
+      <button class="btn sec chico" id="btn-salir">Salir</button>
+    </div>
+  </header>
+  <nav class="tabs" id="tabs"></nav>
+  <main>
+    <div id="aviso-demo" class="demo oculto">Modo demostración: los datos son de ejemplo y se pierden al recargar.</div>
+    <div id="vista"></div>
+  </main>
+</section>
+
+<div id="modal-raiz"></div>
+
+<script>
+'use strict';
+
+// ================================================================ Constantes
+const EJES = ['Trabajo y talento', 'Educación', 'Ciudad que crece', 'Comunidad solidaria',
+  'Capital del deporte', 'La ciudad autónoma', 'Tecnología y futuro'];
+const ETIQUETAS = ['empleo', 'formación', 'educación', 'jóvenes', 'comercio', 'seguridad', 'espacio público',
+  'río', 'eventos', 'turismo', 'deporte', 'ONG y solidaridad', 'tecnología', 'autonomía', 'vivienda',
+  'transporte', 'ambiente'];
+const ESTADOS_IDEA = ['Recibida', 'En estudio', 'En marcha', 'Descartada'];
+const ESTADOS_CRUCE = ['Propuesto', 'Aprobado', 'Contactado', 'Descartado'];
+const EDADES = ['Menos de 25', '25 a 35', '36 a 45', 'Más de 45'];
+const PASOS = [
+  { k: 'agradecimiento', t: 'Agradecimiento', dias: 1 },
+  { k: 'devolucion', t: 'Devolución', dias: 15 },
+  { k: 'encuentro', t: 'Nuevo encuentro', dias: 30 },
+];
+
+const API_URL = ((window.REDDEIDEAS_CONFIG || {}).API_URL || '').trim();
+const DEMO = !API_URL;
+
+const S = { usuario: null, codigo: '', comandos: [], mesas: [], personas: [], ideas: [], cruces: [], vista: 'inicio', filtro: {} };
+
+// ================================================================ Utilidades
+const $ = (sel, el = document) => el.querySelector(sel);
+const esc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const lista = (t) => String(t || '').split(',').map((x) => x.trim()).filter(Boolean);
+const esCoord = () => S.usuario && S.usuario.rol === 'coordinacion';
+function hoy() { const d = new Date(); return ymd(d); }
+function ymd(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function sumarDias(f, n) { const [a, m, d] = f.split('-').map(Number); return ymd(new Date(a, m - 1, d + n)); }
+function fechaLinda(f) {
+  if (!f) return '';
+  const [a, m, d] = f.slice(0, 10).split('-').map(Number);
+  const meses = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+  return d + ' ' + meses[m - 1] + (a !== new Date().getFullYear() ? ' ' + a : '');
+}
+function diasEntre(a, b) { const [x, y, z] = a.split('-').map(Number), [p, q, r] = b.split('-').map(Number); return Math.round((new Date(p, q - 1, r) - new Date(x, y - 1, z)) / 864e5); }
+function nombreComando(id) { const c = S.comandos.find((c) => c.id === id); return c ? c.nombre : id || ''; }
+function sectoresComando(id) { const c = S.comandos.find((c) => c.id === id); return c ? c.sectores : ''; }
+function aviso(t, error) {
+  const d = document.createElement('div'); d.className = 'toast' + (error ? ' error' : ''); d.textContent = t;
+  document.body.appendChild(d); setTimeout(() => d.remove(), 3200);
+}
+function guardarSesion(c) { try { sessionStorage.setItem('rdi_codigo', c); } catch (e) {} }
+function leerSesion() { try { return sessionStorage.getItem('rdi_codigo') || ''; } catch (e) { return ''; } }
+function borrarSesion() { try { sessionStorage.removeItem('rdi_codigo'); } catch (e) {} }
+
+// ================================================================ API
+async function api(accion, datos) {
+  if (DEMO) return demoApi(accion, datos || {});
+  const res = await fetch(API_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({ accion, datos: datos || {}, codigo: S.codigo }),
+  });
+  const j = await res.json();
+  if (!j.ok) throw new Error(j.error || 'Error');
+  return j.datos;
+}
+
+async function recargar() {
+  const d = await api('cargar');
+  Object.assign(S, { comandos: d.comandos, mesas: d.mesas, personas: d.personas, ideas: d.ideas, cruces: d.cruces });
+  render();
+}
+
+// ================================================================ Ingreso
+async function ingresar(codigo) {
+  S.codigo = codigo;
+  const u = await api('ingresar');
+  S.usuario = u; S.comandos = u.comandos;
+  await recargar();
+  $('#ingreso').classList.add('oculto');
+  $('#app').classList.remove('oculto');
+  $('#quien-nombre').textContent = u.nombre;
+  $('#aviso-demo').classList.toggle('oculto', !DEMO);
+  render();
+}
+
+$('#form-ingreso').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const c = $('#codigo').value.trim();
+  const err = $('#ingreso-error'); err.classList.add('oculto');
+  try { await ingresar(c); guardarSesion(c); }
+  catch (x) { err.textContent = x.message; err.classList.remove('oculto'); }
+});
+document.querySelectorAll('[data-demo]').forEach((b) => b.addEventListener('click', () => ingresar(b.dataset.demo === 'coord' ? 'DEMO-COORD' : 'DEMO-C1')));
+$('#btn-salir').addEventListener('click', () => { borrarSesion(); location.reload(); });
+
+// ================================================================ Navegación
+function tabs() {
+  const t = [['inicio', 'Inicio'], ['mesas', 'Mesas'], ['personas', 'Personas'], ['ideas', 'Ideas']];
+  if (esCoord()) t.push(['red', 'Red de ideas']);
+  $('#tabs').innerHTML = t.map(([k, n]) => `<button data-v="${k}" class="${S.vista === k ? 'activa' : ''}">${n}</button>`).join('');
+  $('#tabs').querySelectorAll('button').forEach((b) => b.onclick = () => { S.vista = b.dataset.v; render(); window.scrollTo(0, 0); });
+}
+
+function render() {
+  if (!S.usuario) return;
+  tabs();
+  const v = { inicio: vInicio, mesas: vMesas, personas: vPersonas, ideas: vIdeas, red: vRed }[S.vista] || vInicio;
+  $('#vista').innerHTML = '';
+  v($('#vista'));
+}
+
+// ================================================================ Seguimiento
+function estadoPaso(m, p) {
+  const vence = sumarDias(m.fecha, p.dias);
+  if (m[p.k]) return { cls: 'st-hecho', txt: p.t + ' ✓', vence, hecho: true };
+  if (m.fecha > hoy()) return { cls: 'st-gris', txt: p.t + ' · ' + fechaLinda(vence), vence };
+  const d = diasEntre(hoy(), vence);
+  if (d < 0) return { cls: 'st-venc', txt: p.t + ' · venció ' + fechaLinda(vence), vence, pendiente: true };
+  if (d <= 3) return { cls: 'st-prox', txt: p.t + ' · ' + (d === 0 ? 'hoy' : 'en ' + d + ' d'), vence, pendiente: true };
+  return { cls: 'st-pend', txt: p.t + ' · ' + fechaLinda(vence), vence, pendiente: true };
+}
+function pillsSeguimiento(m) {
+  return `<div class="seg">${PASOS.map((p) => { const e = estadoPaso(m, p); return `<span class="estado ${e.cls}">${esc(e.txt)}</span>`; }).join('')}</div>`;
+}
+async function marcarPaso(mesaId, paso, valor) {
+  try {
+    const m = await api('seguimiento', { mesa_id: mesaId, paso, valor });
+    S.mesas = S.mesas.map((x) => (x.id === m.id ? m : x));
+    render(); aviso(valor === '' ? 'Marcado como pendiente' : 'Listo, marcado');
+  } catch (e) { aviso(e.message, true); }
+}
+
+// ================================================================ Vista: Inicio
+function vInicio(el) {
+  const asis = S.mesas.reduce((a, m) => a + (+m.asistentes || 0), 0);
+  const sub35 = S.mesas.reduce((a, m) => a + (+m.sub35 || 0), 0);
+  const pend = [];
+  const limite = sumarDias(hoy(), 7);
+  S.mesas.forEach((m) => PASOS.forEach((p) => { const e = estadoPaso(m, p); if (e.pendiente && e.vence <= limite) pend.push({ m, p, e }); }));
+  pend.sort((a, b) => a.e.vence.localeCompare(b.e.vence));
+  const sinResp = S.ideas.filter((i) => !i.responsable && i.estado !== 'Descartada').length;
+  const proximas = S.mesas.filter((m) => m.fecha >= hoy()).sort((a, b) => a.fecha.localeCompare(b.fecha));
+
+  el.innerHTML = `
+    <h2>${esCoord() ? 'Todos los comandos' : esc(nombreComando(S.usuario.comando))}</h2>
+    <p class="sub">${esCoord() ? 'Vista de coordinación.' : esc(sectoresComando(S.usuario.comando))}</p>
+    <div class="kpis">
+      <div class="kpi"><div class="n">${S.mesas.length}</div><div class="t">Mesas</div></div>
+      <div class="kpi"><div class="n">${asis}</div><div class="t">Personas escuchadas</div></div>
+      <div class="kpi"><div class="n verde">${asis ? Math.round((sub35 / asis) * 100) + '%' : '—'}</div><div class="t">Sub 35</div></div>
+      <div class="kpi"><div class="n">${S.personas.length}</div><div class="t">En la red</div></div>
+      <div class="kpi"><div class="n">${S.ideas.length}</div><div class="t">Ideas</div></div>
+    </div>
+    <div class="fila entre"><h3>Pendientes de seguimiento <span class="meta" style="font-weight:400">· vencidos y próximos 7 días</span></h3><button class="btn chico" id="nueva-mesa">+ Nueva mesa</button></div>
+    <div class="lista" id="pendientes"></div>
+    ${sinResp ? `<h3>Ideas sin responsable</h3><div class="tarjeta click" id="ir-ideas"><span class="tit">${sinResp}</span> <span class="meta">idea${sinResp > 1 ? 's' : ''} todavía sin alguien del equipo que la siga →</span></div>` : ''}
+    <h3>Próximas mesas</h3>
+    <div class="lista" id="proximas"></div>`;
+
+  const lp = $('#pendientes', el);
+  lp.innerHTML = pend.length ? pend.slice(0, 20).map(({ m, p, e }) => `
+    <div class="tarjeta pend-item">
+      <div><span class="estado ${e.cls}">${esc(e.txt)}</span>
+        <div class="tit" style="margin-top:6px">${esc(m.lugar || 'Mesa')} · ${fechaLinda(m.fecha)}</div>
+        <div class="meta">${esc(m.sector)}${esCoord() ? ' · ' + esc(nombreComando(m.comando)) : ''}</div></div>
+      <button class="btn chico" data-m="${esc(m.id)}" data-p="${p.k}">Hecho</button>
+    </div>`).join('') : '<div class="vacio">Nada pendiente. 👌</div>';
+  lp.querySelectorAll('button[data-m]').forEach((b) => b.onclick = () => marcarPaso(b.dataset.m, b.dataset.p));
+
+  $('#proximas', el).innerHTML = proximas.length ? proximas.map(tarjetaMesa).join('') : '<div class="vacio">No hay mesas agendadas.</div>';
+  conectarTarjetasMesa(el);
+  $('#nueva-mesa', el).onclick = () => formMesa();
+  const ii = $('#ir-ideas', el); if (ii) ii.onclick = () => { S.vista = 'ideas'; S.filtro.sinResp = true; render(); };
+}
+
+// ================================================================ Vista: Mesas
+function tarjetaMesa(m) {
+  const ni = S.ideas.filter((i) => i.mesa_id === m.id).length;
+  return `<div class="tarjeta click" data-mesa="${esc(m.id)}">
+    <div class="fila entre"><div class="tit">${esc(m.lugar || 'Mesa')} · ${fechaLinda(m.fecha)}${m.hora ? ' · ' + esc(m.hora) : ''}</div>
+    <span class="meta">${+m.asistentes || 0} asistentes · ${ni} idea${ni === 1 ? '' : 's'}</span></div>
+    <div class="meta">${esc(m.sector)}${esCoord() ? ' · ' + esc(nombreComando(m.comando)) : ''}</div>
+    <div class="chips">${lista(m.ejes).map((e) => `<span class="chip eje">${esc(e)}</span>`).join('')}</div>
+    ${pillsSeguimiento(m)}
+  </div>`;
+}
+function conectarTarjetasMesa(el) { el.querySelectorAll('[data-mesa]').forEach((t) => t.onclick = () => detalleMesa(t.dataset.mesa)); }
+
+function vMesas(el) {
+  const q = (S.filtro.mesas || '').toLowerCase();
+  const ms = S.mesas.filter((m) => !q || (m.lugar + ' ' + m.sector + ' ' + m.ejes + ' ' + nombreComando(m.comando)).toLowerCase().includes(q))
+    .sort((a, b) => b.fecha.localeCompare(a.fecha));
+  el.innerHTML = `<div class="fila entre"><div><h2>Mesas</h2><p class="sub">Cada mesa se registra dentro de las 48 horas.</p></div>
+    <button class="btn" id="nueva">+ Nueva mesa</button></div>
+    <input type="search" class="buscador" id="q" placeholder="Buscar por lugar, sector o eje" value="${esc(S.filtro.mesas || '')}">
+    <div class="lista" style="margin-top:12px">${ms.length ? ms.map(tarjetaMesa).join('') : '<div class="vacio">Todavía no hay mesas.</div>'}</div>`;
+  $('#nueva', el).onclick = () => formMesa();
+  $('#q', el).oninput = (e) => { S.filtro.mesas = e.target.value; const p = e.target.selectionStart; render(); const i = $('#q'); i.focus(); i.setSelectionRange(p, p); };
+  conectarTarjetasMesa(el);
+}
+
+function detalleMesa(id) {
+  const m = S.mesas.find((x) => x.id === id); if (!m) return;
+  const ideas = S.ideas.filter((i) => i.mesa_id === id);
+  const personas = S.personas.filter((p) => lista(p.mesas).includes(id));
+  const b = (lab, t) => t ? `<div class="bloque"><div class="lab">${lab}</div><p>${esc(t)}</p></div>` : '';
+  modal(`
+    <h2>${esc(m.lugar || 'Mesa')} · ${fechaLinda(m.fecha)}</h2>
+    <p class="sub">${esc(m.sector)} · ${esc(nombreComando(m.comando))}<br>Conduce: ${esc(m.conduce || '—')} · Registra: ${esc(m.registra || '—')}<br>
+    ${+m.asistentes || 0} asistentes · ${+m.sub35 || 0} sub 35 · ${+m.nuevos || 0} nuevos para el equipo</p>
+    <div class="chips">${lista(m.ejes).map((e) => `<span class="chip eje">${esc(e)}</span>`).join('')}${lista(m.etiquetas).map((e) => `<span class="chip">${esc(e)}</span>`).join('')}</div>
+    <h3>Seguimiento</h3>
+    <div class="seg">${PASOS.map((p) => { const e = estadoPaso(m, p); return `<button class="estado ${e.cls}" data-p="${p.k}" title="${e.hecho ? 'Marcar como pendiente' : 'Marcar como hecho'}">${esc(e.txt)}</button>`; }).join('')}</div>
+    <h3>Lo que escuchamos</h3>
+    ${b('¿Cómo ven la ciudad?', m.ciudad)}${b('Su barrio o su sector', m.barrio_sector)}${b('¿Qué falta?', m.que_falta)}${b('¿Qué sigue?', m.que_sigue)}${b('Frases (sin nombre)', m.frases)}
+    ${!(m.ciudad || m.barrio_sector || m.que_falta || m.que_sigue) ? '<div class="vacio">Todavía no se cargó la escucha.</div>' : ''}
+    <div class="fila entre"><h3>Ideas (${ideas.length})</h3><button class="btn chico" id="d-idea">+ Idea</button></div>
+    <div class="lista">${ideas.map((i) => `<div class="tarjeta"><div class="fila entre"><b>${esc(i.titulo)}</b><span class="estado ${claseIdea(i.estado)}">${esc(i.estado)}</span></div><div class="meta">${esc(i.eje || '')}${i.responsable ? ' · Sigue: ' + esc(i.responsable) : ''}</div></div>`).join('') || '<div class="vacio">Sin ideas cargadas.</div>'}</div>
+    <div class="fila entre"><h3>Personas (${personas.length})</h3><button class="btn chico" id="d-persona">+ Persona</button></div>
+    <div class="lista">${personas.map((p) => `<div class="tarjeta"><b>${esc(p.nombre)}</b> <span class="meta">${esc(p.sector || '')}${p.organizacion ? ' · ' + esc(p.organizacion) : ''}</span></div>`).join('') || '<div class="vacio">Sin personas cargadas.</div>'}</div>
+    <div class="acciones"><button class="btn sec" data-cerrar>Cerrar</button><button class="btn" id="d-editar">Editar mesa</button></div>`, (r) => {
+    r.querySelectorAll('.seg button').forEach((x) => x.onclick = async () => { const p = PASOS.find((p) => p.k === x.dataset.p); await marcarPaso(id, p.k, m[p.k] ? '' : undefined); cerrarModal(); detalleMesa(id); });
+    $('#d-editar', r).onclick = () => formMesa(m);
+    $('#d-idea', r).onclick = () => formIdea({ mesa_id: id, comando: m.comando });
+    $('#d-persona', r).onclick = () => formPersona({ mesas: id, comando: m.comando, sector: m.sector });
+  });
+}
+
+function campoComando() {
+  return esCoord() ? [{ k: 'comando', l: 'Comando', t: 'select', op: S.comandos.map((c) => [c.id, c.nombre + ' · ' + c.sectores]), req: true, ancho: true }] : [];
+}
+
+function formMesa(m) {
+  m = m || { fecha: hoy(), comando: S.usuario.comando };
+  formulario(m.id ? 'Editar mesa' : 'Nueva mesa', [
+    ...campoComando(),
+    { k: 'fecha', l: 'Fecha', t: 'date', req: true }, { k: 'hora', l: 'Hora', t: 'time' },
+    { k: 'lugar', l: 'Lugar', ay: 'Bar, club, vecinal, empresa…' }, { k: 'sector', l: 'Sector' },
+    { k: 'conduce', l: 'Conduce' }, { k: 'registra', l: 'Registra' },
+    { k: 'asistentes', l: 'Asistentes', t: 'number' }, { k: 'sub35', l: 'De ellos, sub 35', t: 'number' },
+    { k: 'nuevos', l: 'Nuevos para el equipo', t: 'number' },
+    { sec: 'Lo que escuchamos' },
+    { k: 'ciudad', l: '¿Cómo ven la ciudad?', t: 'area', ancho: true },
+    { k: 'barrio_sector', l: '¿Cómo ven su barrio o su sector?', t: 'area', ancho: true },
+    { k: 'que_falta', l: '¿Qué falta?', t: 'area', ancho: true },
+    { k: 'que_sigue', l: '¿Qué sigue? ¿Qué tenemos que ir a buscar?', t: 'area', ancho: true },
+    { k: 'frases', l: 'Frases', ay: 'Hasta tres, textuales y sin nombre', t: 'area', ancho: true },
+    { sec: 'Ejes y etiquetas' },
+    { k: 'ejes', l: 'Ejes', t: 'multi', op: EJES, ancho: true },
+    { k: 'etiquetas', l: 'Etiquetas', t: 'multi', op: ETIQUETAS, ancho: true },
+  ], m, async (d) => {
+    const r = await api('guardarMesa', d);
+    upsert('mesas', r); aviso('Mesa guardada'); return r;
+  }, (r) => detalleMesa(r.id));
+}
+
+// ================================================================ Vista: Personas
+function vPersonas(el) {
+  const q = (S.filtro.personas || '').toLowerCase();
+  const ps = S.personas.filter((p) => !q || [p.nombre, p.sector, p.organizacion, p.barrio, p.intereses, p.aporta, p.busca].join(' ').toLowerCase().includes(q))
+    .sort((a, b) => a.nombre.localeCompare(b.nombre));
+  el.innerHTML = `<div class="fila entre"><div><h2>Personas</h2><p class="sub">${esCoord() ? 'Toda la red.' : 'Las personas que sumó tu comando.'}</p></div>
+    <button class="btn" id="nueva">+ Nueva persona</button></div>
+    <div class="tarjeta" style="margin-bottom:14px">
+      <div class="tit">¿Ya está en la red?</div>
+      <div class="meta">Antes de invitar a alguien, fijate si otro comando ya lo sumó. Solo muestra nombre y comando.</div>
+      <div class="fila" style="margin-top:8px"><input type="search" id="red-q" placeholder="Nombre o teléfono" style="max-width:320px"><button class="btn sec chico" id="red-b">Buscar</button></div>
+      <div id="red-r" class="chips"></div>
+    </div>
+    <input type="search" class="buscador" id="q" placeholder="Filtrar por nombre, sector, intereses…" value="${esc(S.filtro.personas || '')}">
+    <div class="lista" style="margin-top:12px">${ps.length ? ps.map((p) => `
+      <div class="tarjeta click" data-p="${esc(p.id)}">
+        <div class="fila entre"><div class="tit">${esc(p.nombre)}</div>
+          <div class="fila">${p.quiere_sumarse === 'Sí' ? '<span class="estado st-hecho">Quiere sumarse</span>' : ''}${p.permiso_presentar === 'Sí' ? '<span class="estado st-pend">Se puede presentar</span>' : ''}</div></div>
+        <div class="meta">${esc([p.sector, p.organizacion, p.barrio, p.edad].filter(Boolean).join(' · '))}${esCoord() ? ' · ' + esc(nombreComando(p.comando)) : ''}</div>
+        ${p.aporta ? `<div class="meta"><b style="color:var(--verde)">Aporta:</b> ${esc(p.aporta)}</div>` : ''}
+        ${p.busca ? `<div class="meta"><b style="color:var(--teal)">Busca:</b> ${esc(p.busca)}</div>` : ''}
+      </div>`).join('') : '<div class="vacio">Todavía no hay personas.</div>'}</div>`;
+  $('#nueva', el).onclick = () => formPersona();
+  $('#q', el).oninput = (e) => { S.filtro.personas = e.target.value; const p = e.target.selectionStart; render(); const i = $('#q'); i.focus(); i.setSelectionRange(p, p); };
+  el.querySelectorAll('[data-p]').forEach((t) => t.onclick = () => formPersona(S.personas.find((p) => p.id === t.dataset.p)));
+  const buscar = async () => {
+    const r = await api('buscarEnLaRed', { texto: $('#red-q', el).value });
+    $('#red-r', el).innerHTML = r.length ? r.map((x) => `<span class="chip">${esc(x.nombre)} · ${esc(nombreComando(x.comando))}</span>`).join('') : '<span class="meta">No aparece en la red.</span>';
+  };
+  $('#red-b', el).onclick = buscar;
+  $('#red-q', el).onkeydown = (e) => { if (e.key === 'Enter') buscar(); };
+}
+
+function formPersona(p) {
+  p = p || { comando: S.usuario.comando };
+  const mesasOp = S.mesas.filter((m) => esCoord() || m.comando === S.usuario.comando)
+    .sort((a, b) => b.fecha.localeCompare(a.fecha)).map((m) => [m.id, fechaLinda(m.fecha) + ' · ' + (m.lugar || 'Mesa')]);
+  formulario(p.id ? p.nombre : 'Nueva persona', [
+    ...campoComando(),
+    { k: 'nombre', l: 'Nombre y apellido', req: true }, { k: 'edad', l: 'Edad', t: 'select', op: EDADES.map((e) => [e, e]) },
+    { k: 'sector', l: 'Sector o actividad' }, { k: 'organizacion', l: 'Organización o empresa' },
+    { k: 'barrio', l: 'Barrio' },
+    { k: 'quiere_sumarse', l: '¿Quiere sumarse?', t: 'select', op: [['Sí', 'Sí'], ['Tal vez', 'Tal vez'], ['No', 'No']] },
+    { sec: 'Permisos' },
+    { k: 'permiso_contacto', l: '¿Aceptó que lo contactemos?', t: 'select', op: [['Sí', 'Sí'], ['No', 'No']], req: true, ay: 'Sin permiso no se guardan teléfono ni email.' },
+    { k: 'permiso_presentar', l: '¿Acepta que lo presentemos con otras personas?', t: 'select', op: [['Sí', 'Sí'], ['No', 'No']], ay: 'Solo con permiso se la presenta con otras personas en la red de ideas.' },
+    { k: 'telefono', l: 'Teléfono', t: 'tel' }, { k: 'email', l: 'Email', t: 'email' },
+    { sec: 'Para la red de ideas' },
+    { k: 'intereses', l: 'Le interesa', t: 'area', ancho: true },
+    { k: 'aporta', l: 'Qué puede aportar', t: 'area', ancho: true, ay: 'Saberes, contactos, espacio, tiempo…' },
+    { k: 'busca', l: 'Qué busca o necesita', t: 'area', ancho: true },
+    { k: 'ejes', l: 'Ejes', t: 'multi', op: EJES, ancho: true },
+    { k: 'mesas', l: 'Mesas a las que vino', t: 'multi', op: mesasOp, ancho: true },
+    { k: 'notas', l: 'Notas', t: 'area', ancho: true },
+  ], p, async (d) => {
+    if (d.permiso_contacto !== 'Sí') { d.telefono = ''; d.email = ''; }
+    const r = await api('guardarPersona', d);
+    upsert('personas', r); aviso('Persona guardada'); return r;
+  });
+}
+
+// ================================================================ Vista: Ideas
+function claseIdea(e) { return { 'Recibida': 'st-pend', 'En estudio': 'st-prox', 'En marcha': 'st-hecho', 'Descartada': 'st-gris' }[e] || 'st-gris'; }
+
+function vIdeas(el) {
+  const f = S.filtro;
+  const is = S.ideas.filter((i) => (!f.eje || i.eje === f.eje) && (!f.estado || i.estado === f.estado) && (!f.sinResp || (!i.responsable && i.estado !== 'Descartada')))
+    .sort((a, b) => (b.actualizado_en || '').localeCompare(a.actualizado_en || ''));
+  el.innerHTML = `<div class="fila entre"><div><h2>Ideas</h2><p class="sub">Cada idea tiene alguien del equipo que la sigue y un estado.</p></div>
+    <button class="btn" id="nueva">+ Nueva idea</button></div>
+    <div class="fila">
+      <select id="f-eje" style="max-width:240px"><option value="">Todos los ejes</option>${EJES.map((e) => `<option ${f.eje === e ? 'selected' : ''}>${esc(e)}</option>`).join('')}</select>
+      <select id="f-estado" style="max-width:200px"><option value="">Todos los estados</option>${ESTADOS_IDEA.map((e) => `<option ${f.estado === e ? 'selected' : ''}>${e}</option>`).join('')}</select>
+      <label class="meta"><input type="checkbox" id="f-sr" ${f.sinResp ? 'checked' : ''}> Sin responsable</label>
+    </div>
+    <div class="lista" style="margin-top:12px">${is.length ? is.map((i) => {
+      const m = S.mesas.find((x) => x.id === i.mesa_id); const p = S.personas.find((x) => x.id === i.persona_id);
+      return `<div class="tarjeta click" data-i="${esc(i.id)}">
+        <div class="fila entre"><div class="tit">${esc(i.titulo)}</div><span class="estado ${claseIdea(i.estado)}">${esc(i.estado)}</span></div>
+        ${i.descripcion ? `<div class="meta" style="margin-top:4px">${esc(i.descripcion)}</div>` : ''}
+        <div class="meta" style="margin-top:6px">${esc([m ? 'Mesa: ' + (m.lugar || '') + ' · ' + fechaLinda(m.fecha) : '', p ? 'La trajo: ' + p.nombre : '', i.responsable ? 'Sigue: ' + i.responsable : 'Sin responsable'].filter(Boolean).join(' · '))}</div>
+        <div class="chips">${i.eje ? `<span class="chip eje">${esc(i.eje)}</span>` : ''}${lista(i.etiquetas).map((e) => `<span class="chip">${esc(e)}</span>`).join('')}</div>
+      </div>`; }).join('') : '<div class="vacio">No hay ideas con ese filtro.</div>'}</div>`;
+  $('#nueva', el).onclick = () => formIdea();
+  $('#f-eje', el).onchange = (e) => { f.eje = e.target.value; render(); };
+  $('#f-estado', el).onchange = (e) => { f.estado = e.target.value; render(); };
+  $('#f-sr', el).onchange = (e) => { f.sinResp = e.target.checked; render(); };
+  el.querySelectorAll('[data-i]').forEach((t) => t.onclick = () => formIdea(S.ideas.find((i) => i.id === t.dataset.i)));
+}
+
+function formIdea(i) {
+  i = Object.assign({ estado: 'Recibida', comando: S.usuario.comando }, i || {});
+  const propias = (x) => esCoord() || x.comando === S.usuario.comando;
+  formulario(i.id ? 'Editar idea' : 'Nueva idea', [
+    ...campoComando(),
+    { k: 'titulo', l: 'Idea', req: true, ancho: true, ay: 'En una línea' },
+    { k: 'descripcion', l: 'Descripción', t: 'area', ancho: true },
+    { k: 'eje', l: 'Eje', t: 'select', op: EJES.map((e) => [e, e]) },
+    { k: 'estado', l: 'Estado', t: 'select', op: ESTADOS_IDEA.map((e) => [e, e]), req: true },
+    { k: 'mesa_id', l: 'Mesa donde surgió', t: 'select', op: S.mesas.filter(propias).map((m) => [m.id, fechaLinda(m.fecha) + ' · ' + (m.lugar || 'Mesa')]) },
+    { k: 'persona_id', l: 'Quién la trajo', t: 'select', op: S.personas.filter(propias).map((p) => [p.id, p.nombre]) },
+    { k: 'responsable', l: 'Quién del equipo la sigue', ancho: true },
+    { k: 'etiquetas', l: 'Etiquetas', t: 'multi', op: ETIQUETAS, ancho: true },
+  ], i, async (d) => {
+    const r = await api('guardarIdea', d);
+    upsert('ideas', r); aviso('Idea guardada'); return r;
+  });
+}
+
+// ================================================================ Vista: Red de ideas
+function nodo(id) {
+  const p = S.personas.find((x) => x.id === id);
+  if (p) return { tipo: 'Persona', tit: p.nombre, meta: [p.sector, p.organizacion, nombreComando(p.comando)].filter(Boolean).join(' · ') };
+  const i = S.ideas.find((x) => x.id === id);
+  if (i) { const m = S.mesas.find((x) => x.id === i.mesa_id); return { tipo: 'Idea', tit: i.titulo, meta: [i.eje, m ? m.lugar : '', nombreComando(i.comando)].filter(Boolean).join(' · ') }; }
+  return { tipo: '—', tit: '(registro borrado)', meta: '' };
+}
+function claseCruce(e) { return { 'Propuesto': 'st-prox', 'Aprobado': 'st-pend', 'Contactado': 'st-hecho', 'Descartado': 'st-gris' }[e] || 'st-gris'; }
+
+function filtrarRed(f) {
+  const q = norm(f.texto);
+  const barrio = norm(f.barrio);
+  const personas = S.personas.filter((p) =>
+    (!f.presentar || p.permiso_presentar === 'Sí') &&
+    (!f.sumarse || p.quiere_sumarse === 'Sí') &&
+    (!f.comando || p.comando === f.comando) &&
+    (!f.eje || lista(p.ejes).includes(f.eje)) &&
+    (!f.etiqueta || norm([p.intereses, p.aporta, p.busca].join(' ')).includes(norm(f.etiqueta))) &&
+    (!barrio || norm(p.barrio).includes(barrio)) &&
+    (!q || norm([p.nombre, p.sector, p.organizacion, p.barrio, p.intereses, p.aporta, p.busca, p.notas].join(' ')).includes(q)));
+  const ideas = S.ideas.filter((i) => {
+    const m = S.mesas.find((x) => x.id === i.mesa_id) || {};
+    return i.estado !== 'Descartada' &&
+      (!f.comando || i.comando === f.comando) &&
+      (!f.eje || i.eje === f.eje) &&
+      (!f.etiqueta || lista(i.etiquetas).includes(f.etiqueta)) &&
+      (!barrio || norm(m.lugar).includes(barrio)) &&
+      (!q || norm([i.titulo, i.descripcion, i.etiquetas, i.responsable].join(' ')).includes(q));
+  });
+  return { personas, ideas };
+}
+
+function vRed(el) {
+  const f = S.filtro.red || (S.filtro.red = { texto: '', eje: '', etiqueta: '', comando: '', barrio: '', presentar: true, sumarse: false, sel: [] });
+  const fc = S.filtro.cruce || 'Propuesto';
+  const { personas, ideas } = filtrarRed(f);
+  const marcado = (id) => f.sel.includes(id);
+  const cs = S.cruces.filter((c) => fc === 'Todos' || c.estado === fc).sort((a, b) => (b.creado_en || '').localeCompare(a.creado_en || ''));
+  const cuenta = (e) => S.cruces.filter((c) => c.estado === e).length;
+  const item = (id, tit, lineas, chips) => `
+    <label class="tarjeta item-red ${marcado(id) ? 'marcada' : ''}">
+      <input type="checkbox" data-sel="${esc(id)}" ${marcado(id) ? 'checked' : ''}>
+      <div><div class="tit">${esc(tit)}</div>${lineas.filter(Boolean).map((l) => `<div class="meta">${l}</div>`).join('')}
+      <div class="chips">${chips}</div></div>
+    </label>`;
+
+  el.innerHTML = `<h2>Red de ideas</h2>
+    <p class="sub">Filtrá personas e ideas de todos los comandos para encontrar quiénes pueden trabajar juntos. Marcá dos y armá el cruce: alguien del equipo lo revisa antes de contactar a nadie.</p>
+    <div class="tarjeta filtros">
+      <input type="search" id="r-texto" placeholder="Buscar: cocina, pasantías, ferias…" value="${esc(f.texto)}">
+      <select id="r-eje"><option value="">Todos los ejes</option>${EJES.map((e) => `<option ${f.eje === e ? 'selected' : ''}>${esc(e)}</option>`).join('')}</select>
+      <select id="r-etiqueta"><option value="">Todas las etiquetas</option>${ETIQUETAS.map((e) => `<option ${f.etiqueta === e ? 'selected' : ''}>${esc(e)}</option>`).join('')}</select>
+      <select id="r-comando"><option value="">Todos los comandos</option>${S.comandos.map((c) => `<option value="${esc(c.id)}" ${f.comando === c.id ? 'selected' : ''}>${esc(c.nombre)}</option>`).join('')}</select>
+      <input type="search" id="r-barrio" placeholder="Barrio o lugar" value="${esc(f.barrio)}">
+      <div class="fila"><label class="meta"><input type="checkbox" id="r-presentar" ${f.presentar ? 'checked' : ''}> Solo quienes aceptaron ser presentados</label>
+      <label class="meta"><input type="checkbox" id="r-sumarse" ${f.sumarse ? 'checked' : ''}> Solo quienes quieren sumarse</label>
+      <button class="btn sec chico" id="r-limpiar">Limpiar filtros</button></div>
+    </div>
+    <div class="dos">
+      <div><h3>Personas (${personas.length})</h3><div class="lista">${personas.map((p) => item(p.id, p.nombre,
+        [esc([p.sector, p.organizacion, p.barrio, nombreComando(p.comando)].filter(Boolean).join(' · ')),
+          p.aporta ? `<b style="color:var(--verde)">Aporta:</b> ${esc(p.aporta)}` : '',
+          p.busca ? `<b style="color:var(--teal)">Busca:</b> ${esc(p.busca)}` : '',
+          p.permiso_presentar !== 'Sí' ? '<span style="color:var(--alerta)">No aceptó ser presentada</span>' : ''],
+        lista(p.ejes).map((e) => `<span class="chip eje">${esc(e)}</span>`).join(''))).join('') || '<div class="vacio">Ninguna persona con estos filtros.</div>'}</div></div>
+      <div><h3>Ideas (${ideas.length})</h3><div class="lista">${ideas.map((i) => { const m = S.mesas.find((x) => x.id === i.mesa_id); return item(i.id, i.titulo,
+        [i.descripcion ? esc(i.descripcion) : '', esc([m ? (m.lugar || 'Mesa') + ' · ' + fechaLinda(m.fecha) : '', nombreComando(i.comando), i.estado].filter(Boolean).join(' · '))],
+        (i.eje ? `<span class="chip eje">${esc(i.eje)}</span>` : '') + lista(i.etiquetas).map((e) => `<span class="chip">${esc(e)}</span>`).join('')); }).join('') || '<div class="vacio">Ninguna idea con estos filtros.</div>'}</div></div>
+    </div>
+    <div class="barra-sel ${f.sel.length ? '' : 'oculto'}">
+      <span>${f.sel.length} de 2 marcados: ${f.sel.map((id) => '<b>' + esc(nodo(id).tit) + '</b>').join(' ↔ ')}</span>
+      <span class="fila"><button class="btn sec chico" id="r-desmarcar">Desmarcar</button><button class="btn chico" id="r-cruzar" ${f.sel.length === 2 ? '' : 'disabled'}>Armar cruce</button></span>
+    </div>
+    <h3>Cruces</h3>
+    <div class="opciones" id="filtro">${['Propuesto', 'Aprobado', 'Contactado', 'Descartado', 'Todos'].map((e) => `<button data-f="${e}" class="${fc === e ? 'si' : ''}">${e}${e !== 'Todos' ? ' (' + cuenta(e) + ')' : ''}</button>`).join('')}</div>
+    <div class="lista" style="margin-top:14px">${cs.length ? cs.map((c) => { const a = nodo(c.a_id), b = nodo(c.b_id); return `
+      <div class="tarjeta cruce">
+        <div class="fila entre" style="margin-bottom:8px"><span class="estado ${claseCruce(c.estado)}">${esc(c.estado)}</span><span class="meta">${c.creado_por ? 'Lo armó ' + esc(c.creado_por) : ''}${c.revisado_por ? ' · revisó ' + esc(c.revisado_por) : ''}</span></div>
+        <div class="par">
+          <div class="nodo"><div class="tipo">${a.tipo}</div><b>${esc(a.tit)}</b><div class="meta">${esc(a.meta)}</div></div>
+          <div class="enlace"></div>
+          <div class="nodo"><div class="tipo">${b.tipo}</div><b>${esc(b.tit)}</b><div class="meta">${esc(b.meta)}</div></div>
+        </div>
+        <p class="motivo">${esc(c.motivo)}</p>
+        <div class="fila" style="justify-content:flex-end">${ESTADOS_CRUCE.filter((e) => e !== c.estado && e !== 'Propuesto').map((e) => `<button class="btn ${e === 'Descartado' ? 'peligro' : e === 'Aprobado' ? '' : 'sec'} chico" data-c="${esc(c.id)}" data-e="${e}">${{ Aprobado: 'Aprobar', Contactado: 'Ya los contactamos', Descartado: 'Descartar' }[e]}</button>`).join('')}</div>
+      </div>`; }).join('') : `<div class="vacio">${S.cruces.length ? 'No hay cruces en este estado.' : 'Todavía no hay cruces. Usá los filtros, marcá una persona o idea con otra y tocá «Armar cruce».'}</div>`}</div>`;
+
+  // Filtros: se vuelve a dibujar y se devuelve el foco al campo de texto.
+  const redibujar = (foco) => { const pos = foco ? foco.selectionStart : null; const id = foco ? foco.id : null; render(); if (id) { const i = document.getElementById(id); i.focus(); if (pos != null) i.setSelectionRange(pos, pos); } };
+  $('#r-texto', el).oninput = (e) => { f.texto = e.target.value; redibujar(e.target); };
+  $('#r-barrio', el).oninput = (e) => { f.barrio = e.target.value; redibujar(e.target); };
+  $('#r-eje', el).onchange = (e) => { f.eje = e.target.value; render(); };
+  $('#r-etiqueta', el).onchange = (e) => { f.etiqueta = e.target.value; render(); };
+  $('#r-comando', el).onchange = (e) => { f.comando = e.target.value; render(); };
+  $('#r-presentar', el).onchange = (e) => { f.presentar = e.target.checked; render(); };
+  $('#r-sumarse', el).onchange = (e) => { f.sumarse = e.target.checked; render(); };
+  $('#r-limpiar', el).onclick = () => { Object.assign(f, { texto: '', eje: '', etiqueta: '', comando: '', barrio: '', presentar: true, sumarse: false }); render(); };
+  el.querySelectorAll('[data-sel]').forEach((x) => x.onchange = () => {
+    const id = x.dataset.sel;
+    if (x.checked) { if (f.sel.length >= 2) f.sel.shift(); f.sel.push(id); } else f.sel = f.sel.filter((s) => s !== id);
+    render();
+  });
+  const des = $('#r-desmarcar', el); if (des) des.onclick = () => { f.sel = []; render(); };
+  const cru = $('#r-cruzar', el); if (cru) cru.onclick = () => formCruce(f.sel[0], f.sel[1]);
+  el.querySelectorAll('#filtro button').forEach((b) => b.onclick = () => { S.filtro.cruce = b.dataset.f; render(); });
+  el.querySelectorAll('[data-c]').forEach((b) => b.onclick = async () => {
+    try { const r = await api('guardarCruce', { id: b.dataset.c, estado: b.dataset.e }); upsert('cruces', r); render(); } catch (e) { aviso(e.message, true); }
+  });
+}
+
+function formCruce(aId, bId) {
+  const a = nodo(aId), b = nodo(bId);
+  const yaExiste = S.cruces.some((c) => [c.a_id, c.b_id].sort().join('|') === [aId, bId].sort().join('|'));
+  modal(`<h2>Armar cruce</h2>
+    <div class="cruce"><div class="par">
+      <div class="nodo"><div class="tipo">${a.tipo}</div><b>${esc(a.tit)}</b><div class="meta">${esc(a.meta)}</div></div>
+      <div class="enlace"></div>
+      <div class="nodo"><div class="tipo">${b.tipo}</div><b>${esc(b.tit)}</b><div class="meta">${esc(b.meta)}</div></div>
+    </div></div>
+    ${yaExiste ? '<p class="demo" style="margin-top:12px">Ya hay un cruce entre estos dos.</p>' : ''}
+    <label class="campo ancho" style="margin-top:14px">¿Por qué los juntamos? *<textarea id="c-motivo" placeholder="Qué tienen en común y qué podrían hacer juntos"></textarea></label>
+    <div class="acciones"><button class="btn sec" data-cerrar>Cancelar</button><button class="btn" id="c-ok" ${yaExiste ? 'disabled' : ''}>Guardar cruce</button></div>`, (r) => {
+    $('#c-ok', r).onclick = async () => {
+      const motivo = $('#c-motivo', r).value.trim();
+      if (!motivo) { aviso('Contá en una línea por qué los juntamos', true); return; }
+      try {
+        const c = await api('crearCruce', { a_id: aId, b_id: bId, motivo });
+        upsert('cruces', c); S.filtro.red.sel = []; S.filtro.cruce = 'Propuesto';
+        cerrarModal(); render(); aviso('Cruce guardado');
+      } catch (e) { aviso(e.message, true); }
+    };
+  });
+}
+
+// ================================================================ Formularios y modal
+function upsert(col, r) { const i = S[col].findIndex((x) => x.id === r.id); if (i >= 0) S[col][i] = r; else S[col].push(r); }
+
+function modal(html, alAbrir) {
+  const raiz = $('#modal-raiz');
+  raiz.innerHTML = `<div class="velo"><div class="modal" role="dialog" aria-modal="true">${html}</div></div>`;
+  const velo = raiz.firstChild;
+  velo.addEventListener('click', (e) => { if (e.target === velo) cerrarModal(); });
+  velo.querySelectorAll('[data-cerrar]').forEach((b) => b.onclick = cerrarModal);
+  document.body.style.overflow = 'hidden';
+  if (alAbrir) alAbrir(velo);
+}
+function cerrarModal() { $('#modal-raiz').innerHTML = ''; document.body.style.overflow = ''; }
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') cerrarModal(); });
+
+function formulario(titulo, campos, valores, guardar, despues) {
+  const v = valores || {};
+  const html = campos.map((c, n) => {
+    if (c.sec) return `<div class="seccion">${esc(c.sec)}</div>`;
+    const val = v[c.k] == null ? '' : String(v[c.k]);
+    const ay = c.ay ? `<span class="ayuda">${esc(c.ay)}</span>` : '';
+    const req = c.req ? ' required' : '';
+    let input;
+    if (c.t === 'area') input = `<textarea name="${c.k}"${req}>${esc(val)}</textarea>`;
+    else if (c.t === 'select') input = `<select name="${c.k}"${req}><option value="">—</option>${c.op.map(([id, t]) => `<option value="${esc(id)}" ${id === val ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select>`;
+    else if (c.t === 'multi') {
+      const sel = lista(val);
+      const ops = c.op.map((o) => Array.isArray(o) ? o : [o, o]);
+      input = `<div class="opciones" data-multi="${c.k}">${ops.map(([id, t]) => `<button type="button" data-val="${esc(id)}" class="${sel.includes(id) ? 'si' : ''}">${esc(t)}</button>`).join('') || '<span class="ayuda">No hay opciones todavía.</span>'}</div>`;
+    } else input = `<input type="${c.t || 'text'}" name="${c.k}" value="${esc(val)}"${req}${c.t === 'number' ? ' min="0"' : ''}>`;
+    return `<label class="campo ${c.ancho ? 'ancho' : ''}">${esc(c.l)}${c.req ? ' *' : ''}${input}${ay}</label>`;
+  }).join('');
+  modal(`<h2>${esc(titulo)}</h2><form class="form" id="f">${html}</form>
+    <div class="acciones"><button class="btn sec" data-cerrar>Cancelar</button><button class="btn" id="f-ok">Guardar</button></div>`, (r) => {
+    r.querySelectorAll('[data-multi] button').forEach((b) => b.onclick = () => b.classList.toggle('si'));
+    r.querySelectorAll('[data-multi]').forEach((m) => m.closest('label').addEventListener('click', (e) => { if (e.target.tagName !== 'BUTTON') e.preventDefault(); }));
+    $('#f-ok', r).onclick = async () => {
+      const f = $('#f', r);
+      if (!f.reportValidity()) return;
+      const d = { id: v.id || '' };
+      if (!esCoord()) d.comando = S.usuario.comando;
+      if (v.comando && !d.comando) d.comando = v.comando;
+      new FormData(f).forEach((val, k) => { d[k] = String(val).trim(); });
+      r.querySelectorAll('[data-multi]').forEach((m) => { d[m.dataset.multi] = [...m.querySelectorAll('button.si')].map((b) => b.dataset.val).join(', '); });
+      if (!d.id) delete d.id;
+      const btn = $('#f-ok', r); btn.disabled = true; btn.textContent = 'Guardando…';
+      try { const res = await guardar(d); cerrarModal(); render(); if (despues) despues(res); }
+      catch (e) { aviso(e.message, true); btn.disabled = false; btn.textContent = 'Guardar'; }
+    };
+  });
+}
+
+// ================================================================ Modo demostración
+// Reproduce el backend en memoria para probar la app sin planilla. Los datos son inventados.
+const DEMO_DB = (() => {
+  const h = hoy(), d = (n) => sumarDias(h, n);
+  const comandos = [
+    'Gastronómicos, comerciantes, emprendedores gastronómicos', 'Profesionales: abogados, contadores',
+    'Actores del río, deportistas, ecologistas', 'Comerciantes del Centro, empresarios', 'Grupos de jóvenes, ONG solidarias',
+    'Empresarios de eventos, turismo, comercio, hoteleros, influencers', 'Desarrolladores urbanos, arquitectos, ingenieros',
+    'Animalistas, ONG, salud animal, veterinarios', 'Vecinales, ONG, organizaciones de jóvenes barriales',
+    'Escuelas, centros de estudiantes, educadores', 'Clubes, asociaciones civiles, ONG', 'Deportistas jóvenes',
+  ].map((s, i) => ({ id: 'C' + (i + 1), nombre: 'Comando ' + (i + 1), sectores: s, responsables: '' }));
+  return {
+    usuarios: [{ codigo: 'DEMO-COORD', nombre: 'Coordinación', rol: 'coordinacion', comando: '' },
+      { codigo: 'DEMO-C1', nombre: 'Comando 1', rol: 'comando', comando: 'C1' }],
+    comandos,
+    mesas: [
+      { id: 'm1', comando: 'C1', fecha: d(-16), hora: '19:00', lugar: 'Bar de ejemplo (Pichincha)', sector: 'Gastronómicos', conduce: 'Responsable C1', registra: 'Ana (ejemplo)', asistentes: '11', sub35: '8', nuevos: '6', ciudad: 'Se nota el cambio en la noche: volvió la gente a la calle.', barrio_sector: 'Cuesta conseguir personal formado en cocina y salón.', que_falta: 'Formación en oficios gastronómicos cerca de los barrios.', que_sigue: 'Una agenda gastronómica para los eventos grandes.', frases: '“Abrimos de nuevo los martes.”', ejes: 'Trabajo y talento, Ciudad que crece', etiquetas: 'empleo, formación, eventos', agradecimiento: d(-15), devolucion: '', encuentro: '', creado_en: d(-15) },
+      { id: 'm2', comando: 'C1', fecha: d(-2), hora: '18:30', lugar: 'Cafetería de ejemplo (Centro)', sector: 'Emprendedores gastronómicos', conduce: 'Responsable C1', registra: 'Juan (ejemplo)', asistentes: '9', sub35: '6', nuevos: '5', ciudad: 'Hay más movimiento los fines de semana largos.', barrio_sector: 'Los costos fijos ahogan a los que recién arrancan.', que_falta: 'Espacios compartidos de cocina para emprendedores.', que_sigue: 'Ferias gastronómicas en los parques.', frases: '', ejes: 'Ciudad que crece', etiquetas: 'comercio, eventos', agradecimiento: '', devolucion: '', encuentro: '', creado_en: d(-2) },
+      { id: 'm3', comando: 'C10', fecha: d(-9), hora: '17:00', lugar: 'Escuela de ejemplo (zona oeste)', sector: 'Educadores', conduce: 'Responsable C10', registra: 'Lu (ejemplo)', asistentes: '13', sub35: '9', nuevos: '10', ciudad: 'Más tranquila, pero los chicos todavía tienen miedo de volver de noche.', barrio_sector: 'Faltan propuestas de oficios para los que terminan la secundaria.', que_falta: 'Prácticas laborales reales para los chicos.', que_sigue: 'Que los comercios del barrio reciban pasantes.', frases: '', ejes: 'Educación, Trabajo y talento', etiquetas: 'educación, jóvenes, formación', agradecimiento: d(-8), devolucion: '', encuentro: '', creado_en: d(-9) },
+      { id: 'm4', comando: 'C12', fecha: d(4), hora: '19:30', lugar: 'Club de ejemplo (zona norte)', sector: 'Deportistas jóvenes', conduce: 'Responsable C12', registra: '', asistentes: '', sub35: '', nuevos: '', ciudad: '', barrio_sector: '', que_falta: '', que_sigue: '', frases: '', ejes: 'Capital del deporte', etiquetas: 'deporte', agradecimiento: '', devolucion: '', encuentro: '', creado_en: d(-1) },
+    ],
+    personas: [
+      { id: 'p1', comando: 'C1', nombre: 'Persona Ejemplo Uno', edad: '25 a 35', sector: 'Gastronomía', organizacion: 'Restaurante (ejemplo)', barrio: 'Pichincha', telefono: '', email: '', intereses: 'eventos, turismo', aporta: 'experiencia en cocina, puede tomar pasantes', busca: 'personal formado en cocina y salón', ejes: 'Trabajo y talento', mesas: 'm1', quiere_sumarse: 'Sí', permiso_contacto: 'Sí', permiso_presentar: 'Sí', notas: '' },
+      { id: 'p2', comando: 'C10', nombre: 'Persona Ejemplo Dos', edad: '36 a 45', sector: 'Educación', organizacion: 'Centro de formación en oficios (ejemplo)', barrio: 'Empalme Graneros', telefono: '', email: '', intereses: 'jóvenes, empleo', aporta: 'cursos de cocina y formación en oficios para jóvenes', busca: 'lugares para prácticas laborales de los estudiantes', ejes: 'Educación', mesas: 'm3', quiere_sumarse: 'Tal vez', permiso_contacto: 'Sí', permiso_presentar: 'Sí', notas: '' },
+      { id: 'p3', comando: 'C1', nombre: 'Persona Ejemplo Tres', edad: 'Menos de 25', sector: 'Emprendimiento gastronómico', organizacion: '', barrio: 'Centro', telefono: '', email: '', intereses: 'ferias, parques', aporta: 'organización de ferias', busca: 'cocina compartida para producir', ejes: 'Ciudad que crece', mesas: 'm2', quiere_sumarse: 'Sí', permiso_contacto: 'Sí', permiso_presentar: 'No', notas: '' },
+    ],
+    ideas: [
+      { id: 'i1', comando: 'C1', mesa_id: 'm1', titulo: 'Escuela de oficios gastronómicos en los barrios', descripcion: 'Formación en cocina y salón con prácticas en restaurantes.', eje: 'Trabajo y talento', etiquetas: 'formación, empleo', persona_id: 'p1', responsable: '', estado: 'Recibida', actualizado_en: d(-15) },
+      { id: 'i2', comando: 'C10', mesa_id: 'm3', titulo: 'Prácticas laborales para egresados de secundaria', descripcion: 'Que comercios y restaurantes del barrio reciban pasantes en formación.', eje: 'Trabajo y talento', etiquetas: 'jóvenes, empleo', persona_id: 'p2', responsable: 'Equipo C10', estado: 'En estudio', actualizado_en: d(-8) },
+      { id: 'i3', comando: 'C1', mesa_id: 'm2', titulo: 'Ferias gastronómicas en los parques', descripcion: 'Circuito mensual de ferias con emprendedores.', eje: 'Ciudad que crece', etiquetas: 'eventos, comercio', persona_id: 'p3', responsable: '', estado: 'Recibida', actualizado_en: d(-2) },
+    ],
+    cruces: [],
+  };
+})();
+
+function demoApi(accion, d) {
+  const db = DEMO_DB;
+  const u = db.usuarios.find((x) => x.codigo === S.codigo);
+  if (!u) return Promise.reject(new Error('Código inválido o inactivo.'));
+  const coord = u.rol === 'coordinacion';
+  const mio = (x) => coord || x.comando === u.comando;
+  const id = () => Math.random().toString(36).slice(2, 12);
+  const ahora = () => hoy() + 'T' + new Date().toTimeString().slice(0, 5);
+  const guardar = (col, x) => {
+    if (!coord) x.comando = u.comando;
+    if (x.id) { const i = db[col].findIndex((y) => y.id === x.id); if (i < 0 || !mio(db[col][i])) throw new Error('Ese registro no es de tu comando.'); db[col][i] = Object.assign({}, db[col][i], x, { actualizado_en: ahora() }); return db[col][i]; }
+    if (!x.comando) throw new Error('Falta indicar el comando.');
+    const n = Object.assign({}, x, { id: id(), creado_por: u.nombre, creado_en: ahora(), actualizado_en: ahora() }); db[col].push(n); return n;
+  };
+  const copia = (o) => JSON.parse(JSON.stringify(o));
+  try {
+    let r;
+    switch (accion) {
+      case 'ingresar': r = { nombre: u.nombre, rol: u.rol, comando: u.comando, comandos: db.comandos }; break;
+      case 'cargar': r = { comandos: db.comandos, mesas: db.mesas.filter(mio), personas: db.personas.filter(mio), ideas: db.ideas.filter(mio), cruces: coord ? db.cruces : [] }; break;
+      case 'guardarMesa': r = guardar('mesas', d); break;
+      case 'guardarPersona': if (d.permiso_contacto !== 'Sí') { d.telefono = ''; d.email = ''; } r = guardar('personas', d); break;
+      case 'guardarIdea': r = guardar('ideas', d); break;
+      case 'seguimiento': { const m = db.mesas.find((x) => x.id === d.mesa_id); if (!m || !mio(m)) throw new Error('Esa mesa no es de tu comando.'); m[d.paso] = d.valor === '' ? '' : (d.valor || hoy()); r = m; break; }
+      case 'buscarEnLaRed': { const q = norm(d.texto); r = q.length < 3 ? [] : db.personas.filter((p) => norm(p.nombre).includes(q)).map((p) => ({ nombre: p.nombre, comando: p.comando })); break; }
+      case 'crearCruce': {
+        if (!coord) throw new Error('Solo la coordinación arma los cruces.');
+        const existe = (x) => db.personas.some((p) => p.id === x) || db.ideas.some((i) => i.id === x);
+        if (!existe(d.a_id) || !existe(d.b_id) || d.a_id === d.b_id) throw new Error('Elegí dos registros distintos.');
+        if (!String(d.motivo || '').trim()) throw new Error('Falta el motivo del cruce.');
+        const k = [d.a_id, d.b_id].sort().join('|');
+        if (db.cruces.some((c) => [c.a_id, c.b_id].sort().join('|') === k)) throw new Error('Ya hay un cruce entre estos dos.');
+        r = { id: id(), tipo: '', a_id: d.a_id, b_id: d.b_id, motivo: d.motivo, origen: 'Manual', estado: 'Propuesto', creado_por: u.nombre, revisado_por: '', creado_en: ahora(), actualizado_en: ahora() };
+        db.cruces.push(r); break;
+      }
+      case 'guardarCruce': { if (!coord) throw new Error('Solo la coordinación revisa los cruces.'); const c = db.cruces.find((x) => x.id === d.id); c.estado = d.estado; c.revisado_por = u.nombre; r = c; break; }
+      default: throw new Error('Acción desconocida.');
+    }
+    return new Promise((ok) => setTimeout(() => ok(copia(r)), 120));
+  } catch (e) { return Promise.reject(e); }
+}
+
+function norm(t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
+
+// ================================================================ Arranque
+(async function () {
+  $('#ingreso').classList.remove('oculto');
+  if (DEMO) { $('#form-ingreso').classList.add('oculto'); $('#ingreso-demo').classList.remove('oculto'); return; }
+  const c = leerSesion();
+  if (c) { try { await ingresar(c); } catch (e) { borrarSesion(); } }
+})();
+</script>
+</body>
+</html>
