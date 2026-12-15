@@ -357,7 +357,13 @@ async function ingresar() {
     if (esAdmin()) S.vista = 'admin';
     else aviso('Tu cuenta no tiene nivel de administración: entrás como usuario.', true);
   }
-  await recargar();
+  // El script ya manda todos los datos al entrar: no hace falta un segundo pedido.
+  if (u.datos) {
+    const d = u.datos;
+    Object.assign(S, { comandos: d.comandos, etiquetas: d.etiquetas || [], mesas: d.mesas, personas: d.personas, ideas: d.ideas,
+      cruces: d.cruces, actividades: d.actividades || [], asistencias: d.asistencias || [] });
+    S.usuarios = Array.isArray(u.usuarios) ? u.usuarios : null;
+  } else await recargar();
   $('#ingreso').classList.add('oculto');
   $('#app').classList.remove('oculto');
   $('#quien-nombre').textContent = u.nombre;
@@ -638,16 +644,19 @@ function formAsistentes(m) {
       const btn = $('#a-ok', r); btn.disabled = true; btn.textContent = 'Guardando…';
       let nuevas = 0, sumadas = 0;
       try {
+        // Todas las personas van en un solo envío al script.
+        const envio = [];
         for (const o of filas) {
           const ya = S.personas.find((p) => norm(p.nombre) === norm(o.nombre) && p.comando === m.comando);
           if (ya) {
-            if (!lista(ya.mesas).includes(m.id)) { upsert('personas', await api('guardarPersona', { id: ya.id, mesas: [...lista(ya.mesas), m.id].join(', ') })); sumadas++; }
+            if (!lista(ya.mesas).includes(m.id)) { envio.push({ id: ya.id, mesas: [...lista(ya.mesas), m.id].join(', ') }); sumadas++; }
             continue;
           }
-          const datos = { comando: m.comando, nombre: o.nombre, organizacion: o.sector, telefono: o.telefono, barrio: o.barrio, distrito: distritoDe(o.barrio),
-            permiso_presentar: o.permiso_presentar, quiere_sumarse: o.quiere_sumarse, mesas: m.id, sector: m.sector };
-          upsert('personas', await api('guardarPersona', datos)); nuevas++;
+          envio.push({ comando: m.comando, nombre: o.nombre, organizacion: o.sector, telefono: o.telefono, barrio: o.barrio, distrito: distritoDe(o.barrio),
+            permiso_presentar: o.permiso_presentar, quiere_sumarse: o.quiere_sumarse, mesas: m.id, sector: m.sector });
+          nuevas++;
         }
+        if (envio.length) (await api('guardarPersonas', { lista: envio })).forEach((p) => upsert('personas', p));
         cerrarModal(); render(); detalleMesa(m.id);
         aviso(nuevas + ' persona' + (nuevas === 1 ? '' : 's') + ' nueva' + (nuevas === 1 ? '' : 's') + (sumadas ? ' · ' + sumadas + ' ya estaban en la red' : ''));
       } catch (e) { aviso(e.message, true); btn.disabled = false; btn.textContent = 'Guardar asistentes'; }
@@ -1287,10 +1296,13 @@ function demoApi(accion, d) {
   try {
     let r;
     switch (accion) {
-      case 'ingresar': r = { email: u.email, nombre: u.nombre, rol: u.rol, estado: u.estado, misComandos: propios, comandos: db.comandos, etiquetas: db.etiquetas }; break;
+      case 'ingresar': r = { email: u.email, nombre: u.nombre, rol: u.rol, estado: u.estado, misComandos: propios, comandos: db.comandos, etiquetas: db.etiquetas,
+        datos: { comandos: db.comandos, etiquetas: db.etiquetas, mesas: db.mesas.filter(mio), personas: db.personas.filter(mio), ideas: db.ideas.filter(mio), cruces: coord ? db.cruces : [], actividades: db.actividades.filter(mio), asistencias: db.asistencias.filter(mio) },
+        usuarios: admin ? db.usuarios : null }; break;
       case 'cargar': r = { comandos: db.comandos, etiquetas: db.etiquetas, mesas: db.mesas.filter(mio), personas: db.personas.filter(mio), ideas: db.ideas.filter(mio), cruces: coord ? db.cruces : [], actividades: db.actividades.filter(mio), asistencias: db.asistencias.filter(mio) }; break;
       case 'guardarMesa': r = guardar('mesas', d); break;
       case 'guardarPersona': r = guardar('personas', d); break;
+      case 'guardarPersonas': r = (d.lista || []).map((p) => guardar('personas', p)); break;
       case 'guardarActividad': if (!d.nombre || !d.fecha) throw new Error('La actividad necesita nombre y fecha.'); r = guardar('actividades', d); break;
       case 'guardarAsistencia': {
         const p = db.personas.find((x) => x.id === d.persona_id), a = db.actividades.find((x) => x.id === d.actividad_id);
