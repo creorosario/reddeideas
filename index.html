@@ -219,7 +219,7 @@ label.campo .ayuda { font-weight: 400; color: var(--tenue); font-size: 13px; }
 .paso.listo .num { background: var(--teal); }
 textarea.alto { min-height: 220px; }
 .asist { overflow-x: auto; }
-.asist-fila { display: grid; grid-template-columns: 2fr 1.4fr 1.2fr 1.2fr 1.4fr .9fr .9fr; gap: 6px; margin-bottom: 6px; min-width: 820px; }
+.asist-fila { display: grid; grid-template-columns: 2fr 1.4fr 1.2fr 1.2fr 1fr 1.4fr .9fr .9fr; gap: 6px; margin-bottom: 6px; min-width: 920px; }
 .asist-fila.cab span { font-size: 12px; color: var(--sub); font-weight: 600; }
 .asist-fila input, .asist-fila select { padding: 8px 8px; }
 @media (max-width: 640px) { .opciones-ingreso, .niveles, .pasos-mesa { grid-template-columns: 1fr; } }
@@ -294,6 +294,17 @@ textarea.alto { min-height: 220px; }
 'use strict';
 
 // ================================================================ Constantes
+const SEXOS = ['Mujer', 'Varón', 'X / No binario', 'Prefiere no decir'];
+/** Reconoce el sexo escrito de distintas formas (F, M, femenino, masculino, X…). */
+function sexoDe(t) {
+  const q = norm(t).trim();
+  if (!q) return '';
+  if (/^(f|fem|femenino|mujer|m?ujer)$/.test(q)) return 'Mujer';
+  if (/^(m|masc|masculino|varon|hombre)$/.test(q)) return 'Varón';
+  if (/^(x|no binario|nb|otro|otra)/.test(q)) return 'X / No binario';
+  if (/prefiere|no (dice|responde|informa)/.test(q)) return 'Prefiere no decir';
+  return '';
+}
 const ETIQUETAS_BASE = ['empleo', 'formación', 'educación', 'jóvenes', 'comercio', 'seguridad', 'espacio público',
   'río', 'eventos', 'turismo', 'deporte', 'ONG y solidaridad', 'tecnología', 'autonomía', 'vivienda',
   'transporte', 'ambiente'];
@@ -713,6 +724,7 @@ function formAsistentes(m) {
       <input type="text" data-c="sector" placeholder="Sector u organización">
       <input type="tel" data-c="telefono" placeholder="Teléfono">
       <input type="date" data-c="fecha_nacimiento" title="Fecha de nacimiento">
+      <select data-c="sexo"><option value="">—</option>${SEXOS.map((x) => `<option>${x}</option>`).join('')}</select>
       <select data-c="barrio">${opcionesBarrio('', '')}</select>
       <select data-c="permiso_presentar"><option value="Sí">Sí</option><option value="No">No</option></select>
       <select data-c="quiere_sumarse"><option value="Tal vez">Tal vez</option><option value="Sí">Sí</option><option value="No">No</option></select>
@@ -721,7 +733,7 @@ function formAsistentes(m) {
     <p class="sub">Una fila por persona. Con la fecha de nacimiento, el sub 35 de la mesa se cuenta solo. Lo demás (intereses, qué aporta, qué busca) se completa después en la ficha de cada persona.
     Si alguien ya está en la red, se le suma esta mesa en lugar de duplicarlo.</p>
     <div class="asist">
-      <div class="asist-fila cab"><span>Nombre *</span><span>Sector u organización</span><span>Teléfono</span><span>Nacimiento</span><span>Barrio</span><span>¿Se lo puede presentar?</span><span>¿Quiere sumarse?</span></div>
+      <div class="asist-fila cab"><span>Nombre *</span><span>Sector u organización</span><span>Teléfono</span><span>Nacimiento</span><span>Sexo</span><span>Barrio</span><span>¿Se lo puede presentar?</span><span>¿Quiere sumarse?</span></div>
       <div id="filas">${fila().repeat(5)}</div>
     </div>
     <button class="btn sec chico" id="a-mas" style="margin-top:10px">+ Agregar 5 filas</button>
@@ -741,12 +753,13 @@ function formAsistentes(m) {
           const ya = S.personas.find((p) => norm(p.nombre) === norm(o.nombre));
           if (ya) {
             const nac = o.fecha_nacimiento && !ya.fecha_nacimiento ? { fecha_nacimiento: o.fecha_nacimiento } : {};
-            if (!lista(ya.mesas).includes(m.id) || !cmdsP(ya).includes(m.comando) || nac.fecha_nacimiento) {
+            if (o.sexo && !ya.sexo) nac.sexo = o.sexo;
+            if (!lista(ya.mesas).includes(m.id) || !cmdsP(ya).includes(m.comando) || Object.keys(nac).length) {
               envio.push(Object.assign({ id: ya.id, mesas: [...new Set([...lista(ya.mesas), m.id])].join(', '), comando: m.comando }, nac)); sumadas++;
             }
             continue;
           }
-          envio.push({ comando: m.comando, nombre: o.nombre, organizacion: o.sector, telefono: o.telefono, fecha_nacimiento: o.fecha_nacimiento, barrio: o.barrio, distrito: distritoDe(o.barrio),
+          envio.push({ comando: m.comando, nombre: o.nombre, organizacion: o.sector, telefono: o.telefono, fecha_nacimiento: o.fecha_nacimiento, sexo: o.sexo, barrio: o.barrio, distrito: distritoDe(o.barrio),
             permiso_presentar: o.permiso_presentar, quiere_sumarse: o.quiere_sumarse, mesas: m.id, sector: m.sector });
           nuevas++;
         }
@@ -883,6 +896,7 @@ function detallePersona(id, despues) {
       ${etiquetasPersona(p).map((e) => `<span class="chip">${esc(e)}</span>`).join('')}</div>
     <div class="datos-persona">
       ${dato('Edad', esc(textoEdad(p.fecha_nacimiento)))}
+      ${dato('Sexo', esc(p.sexo || ''))}
       ${dato('Barrio', esc([p.barrio, p.distrito].filter(Boolean).join(' · ')))}
       ${dato('Teléfono', p.telefono ? `<a href="tel:${esc(p.telefono)}">${esc(p.telefono)}</a>` : '')}
       ${dato('Email', p.email ? `<a href="mailto:${esc(p.email)}">${esc(p.email)}</a>` : '')}
@@ -972,6 +986,7 @@ function formPersona(p, despues) {
   formulario(p.id ? p.nombre : 'Nueva persona', [
     ...campoComandosPersona(),
     { k: 'nombre', l: 'Nombre y apellido', req: true }, { k: 'fecha_nacimiento', l: 'Fecha de nacimiento', t: 'date' },
+    { k: 'sexo', l: 'Sexo', t: 'select', op: SEXOS.map((x) => [x, x]) },
     { k: 'distrito', l: 'Distrito', t: 'select', op: DISTRITOS.map((d) => [d, d]) },
     { k: 'barrio', l: 'Barrio', t: 'select', op: [] },
     { k: 'sector', l: 'Sector o actividad' }, { k: 'organizacion', l: 'Organización o empresa' },
@@ -1136,6 +1151,36 @@ function burbujas(modo) {
   }).join('')}</svg></div>`;
 }
 
+/** Pirámide de sexo y edad: mujeres a la izquierda, varones a la derecha, por rango de edad. */
+function piramide() {
+  const filas = RANGOS_EDAD.slice().reverse().map((r) => {
+    const en = S.personas.filter((p) => rangoEdad(p.fecha_nacimiento) === r.t);
+    return { t: r.t, m: en.filter((p) => p.sexo === 'Mujer').length, v: en.filter((p) => p.sexo === 'Varón').length,
+      o: en.filter((p) => p.sexo && p.sexo !== 'Mujer' && p.sexo !== 'Varón').length, s: en.filter((p) => !p.sexo).length };
+  });
+  const sinEdad = S.personas.filter((p) => !rangoEdad(p.fecha_nacimiento)).length;
+  const tot = (k) => filas.reduce((a, f) => a + f[k], 0);
+  if (!S.personas.length) return '<div class="vacio">Todavía no hay personas cargadas.</div>';
+  const max = Math.max(1, ...filas.map((f) => Math.max(f.m, f.v)));
+  const W = 900, fila = 30, top = 28, H = top + filas.length * fila + 8, cx = W / 2, lab = 90, ancho = cx - lab / 2 - 40;
+  const barra = (n, lado, color, y, titulo) => {
+    const w = (n / max) * ancho;
+    const x = lado < 0 ? cx - lab / 2 - w : cx + lab / 2;
+    return `<rect x="${x.toFixed(1)}" y="${y}" width="${Math.max(w, n ? 2 : 0).toFixed(1)}" height="${fila - 8}" rx="4" fill="${color}"><title>${titulo}: ${n}</title></rect>`
+      + (n ? `<text class="chico" x="${(lado < 0 ? x - 14 : x + w + 14).toFixed(1)}" y="${y + fila / 2}" style="font-size:11px">${n}</text>` : '');
+  };
+  const cuerpo = filas.map((f, i) => {
+    const y = top + i * fila;
+    return barra(f.m, -1, 'rgba(31,181,158,.9)', y, f.t + ' · Mujeres') + barra(f.v, 1, 'rgba(43,227,122,.9)', y, f.t + ' · Varones')
+      + `<text x="${cx}" y="${y + fila / 2}" style="font-size:12px">${f.t}</text>`;
+  }).join('');
+  const otros = tot('o'), sinSexo = tot('s');
+  return `<div class="burbujas"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Pirámide por sexo y edad">
+      <text x="${cx - lab / 2 - 60}" y="16" style="font-size:13px">Mujeres (${tot('m')})</text>
+      <text x="${cx + lab / 2 + 60}" y="16" style="font-size:13px">Varones (${tot('v')})</text>${cuerpo}</svg></div>
+    <div class="meta">${[otros ? otros + ' X / no binario o prefiere no decir' : '', sinSexo ? sinSexo + ' sin sexo cargado' : '', sinEdad ? sinEdad + ' sin fecha de nacimiento (no entran en el gráfico)' : ''].filter(Boolean).join(' · ') || 'Todas las personas tienen sexo y edad cargados.'}</div>`;
+}
+
 function seccionGraficos(f) {
   const modo = S.filtro.burbujas || 'etiquetas';
   return `<div class="graficos">
@@ -1145,6 +1190,7 @@ function seccionGraficos(f) {
       <div class="opciones" id="modo-burbujas"><button data-m="etiquetas" class="${modo === 'etiquetas' ? 'si' : ''}">Etiquetas</button><button data-m="comandos" class="${modo === 'comandos' ? 'si' : ''}">Comandos</button></div></div>
       <div class="meta" style="margin-bottom:6px">${modo === 'comandos' ? 'Una persona en varios comandos cuenta en cada uno.' : 'Cuentan las etiquetas de la ficha y las de las mesas a las que fue. Una persona puede sumar en varias.'} Tocá una burbuja para filtrar.</div>
       ${burbujas(modo)}</div>
+    <div class="tarjeta ancho"><div class="graf-tit"><b>Personas por sexo y edad</b><span class="meta">Edad de hoy, según la fecha de nacimiento</span></div>${piramide()}</div>
   </div>`;
 }
 
@@ -1270,7 +1316,7 @@ const COLUMNAS = {
   mesas: ['id', 'comando', 'fecha', 'hora', 'lugar', 'sector', 'conduce', 'registra', 'asistentes', 'sub35', 'nuevos',
     'ciudad', 'barrio_sector', 'que_falta', 'que_sigue', 'frases', 'minuta', 'etiquetas', 'agradecimiento',
     'devolucion', 'encuentro', 'creado_por', 'creado_en', 'actualizado_en'],
-  personas: ['id', 'comandos', 'nombre', 'fecha_nacimiento', 'sector', 'organizacion', 'distrito', 'barrio', 'telefono',
+  personas: ['id', 'comandos', 'nombre', 'fecha_nacimiento', 'sexo', 'sector', 'organizacion', 'distrito', 'barrio', 'telefono',
     'email', 'intereses', 'aporta', 'busca', 'etiquetas', 'mesas', 'quiere_sumarse', 'permiso_presentar', 'notas',
     'creado_por', 'creado_en', 'actualizado_en'],
   ideas: ['id', 'comando', 'mesa_id', 'titulo', 'descripcion', 'etiquetas', 'persona_id', 'responsable', 'estado',
@@ -1627,6 +1673,7 @@ const MAPA_COLUMNAS = {
   telefono: ['telefono', 'tel', 'celular', 'whatsapp', 'movil'],
   email: ['email', 'mail', 'correo', 'correo electronico', 'e-mail'],
   fecha_nacimiento: ['fecha de nacimiento', 'nacimiento', 'fecha nacimiento', 'fecha de nac'],
+  sexo: ['sexo', 'genero', 'sexo/genero', 'sexo / genero'],
   distrito: ['distrito'],
   barrio: ['barrio'],
   sector: ['sector', 'actividad', 'rubro'],
@@ -1685,6 +1732,7 @@ async function leerExcel(archivo) {
       telefono: String(o.telefono || '').trim(),
       email: String(o.email || '').trim(),
       fecha_nacimiento: fechaDeCelda(o.fecha_nacimiento),
+      sexo: sexoDe(o.sexo),
       barrio: barrio || String(o.barrio || '').trim(),
       distrito: barrio ? distritoDe(barrio) : (DISTRITOS.find((d) => norm(d) === norm(o.distrito)) || ''),
       barrio_reconocido: !o.barrio || !!barrio,
@@ -1702,7 +1750,7 @@ function formImportar() {
   const acts = S.actividades.filter(esMio).sort((a, b) => b.fecha.localeCompare(a.fecha));
   modal(`<h2>Importar personas desde Excel</h2>
     <p class="sub">Subí un Excel (.xlsx) o un .csv con una fila por persona y los títulos en la primera fila.
-    Se reconocen: Nombre, Apellido, Teléfono, Email, Fecha de nacimiento, Distrito, Barrio, Sector, Organización, Intereses, Aporta, Busca, Notas.
+    Se reconocen: Nombre, Apellido, Teléfono, Email, Fecha de nacimiento, Sexo, Distrito, Barrio, Sector, Organización, Intereses, Aporta, Busca, Notas.
     <a href="plantilla-personas.xlsx" download>Descargar la plantilla</a>.</p>
     <div class="form">
       ${campoComando().length ? `<label class="campo ancho">Comando${esCoord() ? '' : ' *'}<select id="im-comando"><option value="">—</option>${campoComando()[0].op.map(([id, t]) => `<option value="${esc(id)}">${esc(t)}</option>`).join('')}${esCoord() ? '<option value="_sin">Sin comando (se asigna después)</option>' : ''}</select></label>` : ''}
