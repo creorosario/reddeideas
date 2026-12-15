@@ -11,6 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="vendor.js"></script>
 <script src="config.js"></script>
 <style>
 :root {
@@ -182,7 +183,11 @@ label.campo .ayuda { font-weight: 400; color: var(--tenue); font-size: 13px; }
 .opcion { text-align: left; border: 1px solid var(--borde); background: var(--card); border-radius: 14px; padding: 12px 14px; cursor: pointer; display: grid; gap: 4px; }
 .opcion span { color: var(--sub); font-size: 14px; }
 .opcion.si { border-color: var(--verde); background: rgba(43,227,122,.14); box-shadow: 0 0 18px rgba(43,227,122,.2); }
-#google-btn { display: flex; justify-content: center; margin-top: 12px; min-height: 44px; }
+#google-btn { display: inline-flex; align-items: center; gap: 10px; margin-top: 14px; background: #fff; color: #1f1f1f; border: 0; border-radius: 999px; padding: 10px 20px; font-weight: 600; cursor: pointer; box-shadow: 0 6px 20px rgba(0,0,0,.25); }
+#google-btn:disabled { opacity: .6; cursor: wait; }
+.vista-previa { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 10px; min-width: 620px; }
+.vista-previa th, .vista-previa td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--borde); }
+.vista-previa th { color: var(--sub); font-weight: 600; }
 .niveles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 18px; }
 /* ---------- Pasos de la mesa y asistentes */
 .pasos-mesa { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 16px; }
@@ -225,7 +230,7 @@ textarea.alto { min-height: 220px; }
         <button type="button" class="opcion" data-destino="admin"><b>Administración</b><span>Autorizar personas, comandos y etiquetas</span></button>
       </div>
       <p class="meta">Entrás con tu cuenta de Google. La primera vez, tu pedido queda pendiente hasta que la administración te autorice.</p>
-      <div id="google-btn"></div>
+      <button type="button" id="google-btn"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.9 6.1C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.7 6c4.5-4.2 6.9-10.3 6.9-17.7z"/><path fill="#FBBC05" d="M10.6 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.7-6c-2.2 1.5-4.9 2.3-8.2 2.3-6.2 0-11.5-4.1-13.4-9.8l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg>Continuar con Google</button>
     </div>
     <div id="ingreso-demo" class="oculto">
       <p>Modo demostración: no hay datos reales. Elegí cómo entrar.</p>
@@ -291,9 +296,8 @@ const PASOS = [
   { k: 'encuentro', t: 'Nuevo encuentro', dias: 30 },
 ];
 
-const API_URL = ((window.REDDEIDEAS_CONFIG || {}).API_URL || '').trim();
-const DEMO = !API_URL;
-const GOOGLE_CLIENT_ID = ((window.REDDEIDEAS_CONFIG || {}).GOOGLE_CLIENT_ID || '').trim();
+// Sin configuración de Firebase, la página funciona en modo demostración.
+const DEMO = !((window.REDDEIDEAS_CONFIG || {}).FIREBASE || {}).projectId;
 
 const S = { usuario: null, token: '', destino: 'usuario', usuarios: null, etiquetas: [], actividades: [], asistencias: [], comandos: [], mesas: [], personas: [], ideas: [], cruces: [], vista: 'inicio', filtro: {} };
 
@@ -331,15 +335,7 @@ function borrarSesion() { try { sessionStorage.removeItem('rdi_sesion'); } catch
 // ================================================================ API
 async function api(accion, datos) {
   if (DEMO) return demoApi(accion, datos || {});
-  const res = await fetch(API_URL, {
-    method: 'POST',
-    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-    body: JSON.stringify({ accion, datos: datos || {}, token: S.token }),
-  });
-  const j = await res.json();
-  if (j.sesion === false) { sesionVencida(j.error); throw new Error(j.error); }
-  if (!j.ok) throw new Error(j.error || 'Error');
-  return j.datos;
+  return fsApi(accion, datos || {});
 }
 
 async function recargar() {
@@ -388,35 +384,28 @@ function mostrarPendiente(u) {
   $('#p-salir').onclick = salir;
 }
 
-function sesionVencida(msg) {
-  borrarSesion(); S.token = ''; S.usuario = null; cerrarModal();
-  $('#app').classList.add('oculto'); $('#ingreso').classList.remove('oculto');
-  $('#ingreso-pendiente').classList.add('oculto'); $('#ingreso-real').classList.remove('oculto');
-  errorIngreso(msg || 'La sesión venció. Volvé a ingresar.');
-}
-
-function salir() {
+async function salir() {
   borrarSesion();
-  try { if (window.google && google.accounts) google.accounts.id.disableAutoSelect(); } catch (e) {}
+  if (!DEMO && F.auth) {
+    try { await FB.signOut(F.auth); } catch (e) {}
+    // Se borra la copia local de los datos, por si la computadora es compartida.
+    try { await FB.terminate(F.db); await FB.clearIndexedDbPersistence(F.db); } catch (e) {}
+  }
   location.reload();
 }
 
-function iniciarGoogle() {
-  if (!GOOGLE_CLIENT_ID) { errorIngreso('Falta configurar GOOGLE_CLIENT_ID en config.js.'); return; }
-  const s = document.createElement('script');
-  s.src = 'https://accounts.google.com/gsi/client'; s.async = true;
-  s.onload = () => {
-    google.accounts.id.initialize({
-      client_id: GOOGLE_CLIENT_ID,
-      callback: async (resp) => {
-        S.token = resp.credential; guardarSesion(); errorIngreso('');
-        try { await ingresar(); } catch (e) { errorIngreso(e.message); }
-      },
-    });
-    google.accounts.id.renderButton($('#google-btn'), { theme: 'filled_black', size: 'large', shape: 'pill', text: 'continue_with', locale: 'es' });
-  };
-  s.onerror = () => errorIngreso('No se pudo cargar el ingreso de Google. Revisá la conexión.');
-  document.head.appendChild(s);
+async function entrarConGoogle() {
+  const b = $('#google-btn'); b.disabled = true; errorIngreso('');
+  try {
+    await FB.signInWithPopup(F.auth, new FB.GoogleAuthProvider());
+    guardarSesion();
+    await ingresar();
+  } catch (e) {
+    const c = (e && e.code) || '';
+    errorIngreso(c.includes('popup-closed') || c.includes('cancelled') ? '' : c.includes('popup-blocked')
+      ? 'El navegador bloqueó la ventana de Google. Permití las ventanas emergentes para esta página y probá de nuevo.'
+      : (e.message || 'No se pudo ingresar.'));
+  } finally { b.disabled = false; }
 }
 
 document.querySelectorAll('[data-destino]').forEach((b) => b.addEventListener('click', () => {
@@ -671,7 +660,7 @@ function vPersonas(el) {
   const ps = S.personas.filter((p) => !q || [p.nombre, p.sector, p.organizacion, p.barrio, p.distrito, p.intereses, p.aporta, p.busca].join(' ').toLowerCase().includes(q))
     .sort((a, b) => a.nombre.localeCompare(b.nombre));
   el.innerHTML = `<div class="fila entre"><div><h2>Personas</h2><p class="sub">${esCoord() ? 'Toda la red.' : 'Las personas que sumaron tus comandos.'} Para cargar a los asistentes de una mesa, entrá a la mesa y tocá «Asistentes».</p></div>
-    <button class="btn" id="nueva">+ Nueva persona</button></div>
+    <div class="fila"><button class="btn sec" id="importar">Importar desde Excel</button><button class="btn" id="nueva">+ Nueva persona</button></div></div>
     <div class="tarjeta" style="margin-bottom:14px">
       <div class="tit">¿Ya está en la red?</div>
       <div class="meta">Antes de invitar a alguien, fijate si otro comando ya lo sumó. Solo muestra nombre y comando.</div>
@@ -688,6 +677,7 @@ function vPersonas(el) {
         ${p.busca ? `<div class="meta"><b style="color:var(--teal)">Busca:</b> ${esc(p.busca)}</div>` : ''}
       </div>`).join('') : '<div class="vacio">Todavía no hay personas.</div>'}</div>`;
   $('#nueva', el).onclick = () => formPersona();
+  $('#importar', el).onclick = () => formImportar();
   $('#q', el).oninput = (e) => { S.filtro.personas = e.target.value; const p = e.target.selectionStart; render(); const i = $('#q'); i.focus(); i.setSelectionRange(p, p); };
   el.querySelectorAll('[data-p]').forEach((t) => t.onclick = () => detallePersona(t.dataset.p));
   const buscar = async () => {
@@ -1045,6 +1035,468 @@ function formCruce(aId, bId) {
   });
 }
 
+// ================================================================ Base de datos (Firestore)
+// Las reglas de seguridad de Firestore (firestore.rules) controlan quién lee y escribe qué.
+// Este código hace lo mismo que hacía el script de la planilla, pero directo contra la base.
+const COLUMNAS = {
+  mesas: ['id', 'comando', 'fecha', 'hora', 'lugar', 'sector', 'conduce', 'registra', 'asistentes', 'sub35', 'nuevos',
+    'ciudad', 'barrio_sector', 'que_falta', 'que_sigue', 'frases', 'minuta', 'ejes', 'etiquetas', 'agradecimiento',
+    'devolucion', 'encuentro', 'creado_por', 'creado_en', 'actualizado_en'],
+  personas: ['id', 'comando', 'nombre', 'fecha_nacimiento', 'sector', 'organizacion', 'distrito', 'barrio', 'telefono',
+    'email', 'intereses', 'aporta', 'busca', 'ejes', 'mesas', 'quiere_sumarse', 'permiso_presentar', 'notas',
+    'creado_por', 'creado_en', 'actualizado_en'],
+  ideas: ['id', 'comando', 'mesa_id', 'titulo', 'descripcion', 'eje', 'etiquetas', 'persona_id', 'responsable', 'estado',
+    'creado_por', 'creado_en', 'actualizado_en'],
+  actividades: ['id', 'comando', 'nombre', 'tipo', 'fecha', 'lugar', 'creado_por', 'creado_en', 'actualizado_en'],
+  asistencias: ['id', 'comando', 'persona_id', 'actividad_id', 'estado', 'notas', 'creado_por', 'creado_en', 'actualizado_en'],
+  cruces: ['id', 'tipo', 'a_id', 'b_id', 'motivo', 'origen', 'estado', 'creado_por', 'revisado_por', 'creado_en', 'actualizado_en'],
+};
+const CON_COMANDO = ['mesas', 'personas', 'ideas', 'actividades', 'asistencias'];
+
+const F = { app: null, auth: null, db: null, email: '', perfil: null };
+
+function iniciarFirebase() {
+  const cfg = (window.REDDEIDEAS_CONFIG || {}).FIREBASE;
+  F.app = FB.initializeApp(cfg);
+  F.auth = FB.getAuth(F.app);
+  // Copia local en el navegador: al volver a entrar, los datos aparecen enseguida y solo se baja lo nuevo.
+  try {
+    F.db = FB.initializeFirestore(F.app, { localCache: FB.persistentLocalCache({ tabManager: FB.persistentMultipleTabManager() }) });
+  } catch (e) {
+    F.db = FB.initializeFirestore(F.app, {});
+  }
+}
+
+function ahoraLocal() { const d = new Date(); return ymd(d) + 'T' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
+const ref = (col, id) => FB.doc(F.db, col, id);
+const nuevoId = (col) => FB.doc(FB.collection(F.db, col)).id;
+const aTexto = (o) => { const r = {}; Object.keys(o).forEach((k) => { r[k] = Array.isArray(o[k]) ? o[k].join(', ') : (o[k] == null ? '' : o[k]); }); return r; };
+/** Los usuarios guardan sus comandos como lista (las reglas la necesitan así); la app los usa como texto. */
+const usuarioATexto = (u) => Object.assign({}, u, { comandos: (u.comandos || []).join(', ') });
+const esCoordF = () => F.perfil && (F.perfil.rol === 'admin' || F.perfil.rol === 'coordinacion');
+const esAdminF = () => F.perfil && F.perfil.rol === 'admin';
+const puedeF = (c) => esCoordF() || (F.perfil && (F.perfil.comandos || []).includes(c));
+function soloAdminF() { if (!esAdminF()) throw new Error('Solo la administración puede hacer esto.'); }
+function soloCoordF() { if (!esCoordF()) throw new Error('Solo la coordinación puede hacer esto.'); }
+function traducirError(e) {
+  const c = (e && e.code) || '';
+  if (c.includes('permission-denied')) return new Error('No tenés permiso para hacer esto.');
+  if (c.includes('unavailable')) return new Error('Sin conexión con la base. Revisá internet y probá de nuevo.');
+  if (c.includes('resource-exhausted')) return new Error('Se alcanzó el límite gratuito de hoy. Mañana vuelve a funcionar.');
+  return e instanceof Error ? e : new Error(String(e));
+}
+
+/** Trae una colección entera. Para coordinación usa la copia local y baja solo lo que cambió. */
+async function traerColeccion(col) {
+  if (!CON_COMANDO.includes(col) || esCoordF()) {
+    const c = FB.collection(F.db, col);
+    let locales = [];
+    try { locales = (await FB.getDocsFromCache(c)).docs.map((d) => d.data()); } catch (e) { locales = []; }
+    const marca = locales.reduce((m, x) => (x.actualizado_en > m ? x.actualizado_en : m), '');
+    // Sin copia local (o colecciones chicas): se baja todo. Con copia: solo lo actualizado desde la última vez.
+    if (!marca || col === 'comandos' || col === 'etiquetas') return (await FB.getDocs(c)).docs.map((d) => d.data());
+    const nuevos = (await FB.getDocs(FB.query(c, FB.where('actualizado_en', '>=', marca)))).docs.map((d) => d.data());
+    const porId = new Map(locales.map((x) => [x.id, x]));
+    nuevos.forEach((x) => porId.set(x.id, x));
+    return [...porId.values()];
+  }
+  // Nivel Usuario: una consulta por cada comando asignado.
+  const mis = F.perfil.comandos || [];
+  const partes = await Promise.all(mis.map((cmd) => FB.getDocs(FB.query(FB.collection(F.db, col), FB.where('comando', '==', cmd)))));
+  return partes.flatMap((p) => p.docs.map((d) => d.data()));
+}
+
+async function cargarTodo() {
+  const [comandos, etiquetas, mesas, personas, ideas, actividades, asistencias, cruces] = await Promise.all([
+    traerColeccion('comandos'), traerColeccion('etiquetas'), traerColeccion('mesas'), traerColeccion('personas'),
+    traerColeccion('ideas'), traerColeccion('actividades'), traerColeccion('asistencias'),
+    esCoordF() ? traerColeccion('cruces') : Promise.resolve([]),
+  ]);
+  return { comandos, etiquetas, mesas: mesas.map(aTexto), personas: personas.map(aTexto), ideas: ideas.map(aTexto),
+    actividades: actividades.map(aTexto), asistencias: asistencias.map(aTexto), cruces: cruces.map(aTexto) };
+}
+
+/** Prepara un registro para guardar: solo columnas conocidas, comando permitido, sellos de quién y cuándo. */
+function prepararF(col, d) {
+  const cols = COLUMNAS[col];
+  const fila = {};
+  cols.forEach((c) => { if (d[c] !== undefined) fila[c] = Array.isArray(d[c]) ? d[c].join(', ') : String(d[c]).slice(0, 5000); });
+  ['creado_por', 'creado_en', 'actualizado_en'].forEach((c) => delete fila[c]);
+  const propios = (F.perfil.comandos || []);
+  const previo = fila.id ? (S[col] || []).find((x) => x.id === fila.id) : null;
+  if (fila.id && !previo) throw new Error('No existe el registro.');
+  if (CON_COMANDO.includes(col)) {
+    if (!fila.comando && previo) fila.comando = previo.comando;
+    if (!fila.comando && !esCoordF() && propios.length === 1) fila.comando = propios[0];
+    if (!fila.comando) throw new Error('Falta indicar el comando.');
+    if (!puedeF(fila.comando) || (previo && !puedeF(previo.comando))) throw new Error('No tenés asignado ese comando.');
+  }
+  const ahora = ahoraLocal();
+  if (previo) return Object.assign({}, previo, fila, { actualizado_en: ahora });
+  return Object.assign({}, Object.fromEntries(cols.map((c) => [c, ''])), fila,
+    { id: nuevoId(col), creado_por: F.email, creado_en: ahora, actualizado_en: ahora });
+}
+
+/** Índice mínimo para "¿Ya está en la red?": nombre y comando, sin datos personales. */
+function directorioDe(p) {
+  return { id: p.id, nombre: p.nombre, comando: p.comando, palabras: [...new Set(norm(p.nombre).split(/[^a-z0-9ñ]+/).filter((w) => w.length >= 2))], actualizado_en: p.actualizado_en };
+}
+
+async function guardarF(col, d, validar) {
+  const fila = prepararF(col, d);
+  if (validar) validar(fila);
+  if (col === 'personas') {
+    const b = FB.writeBatch(F.db);
+    b.set(ref('personas', fila.id), fila);
+    b.set(ref('directorio', fila.id), directorioDe(fila));
+    await b.commit();
+  } else {
+    await FB.setDoc(ref(col, fila.id), fila);
+  }
+  return fila;
+}
+
+async function fsApi(accion, d) {
+  try { return await fsAccion(accion, d || {}); } catch (e) { throw traducirError(e); }
+}
+
+async function fsAccion(accion, d) {
+  switch (accion) {
+    case 'ingresar': {
+      const u = F.auth.currentUser;
+      if (!u) throw new Error('Tenés que ingresar con Google.');
+      F.email = String(u.email || '').toLowerCase();
+      const snap = await FB.getDoc(ref('usuarios', F.email));
+      let perfil = snap.exists() ? snap.data() : null;
+      if (!perfil) {
+        const inicial = String((window.REDDEIDEAS_CONFIG || {}).ADMIN_INICIAL || '').toLowerCase();
+        perfil = F.email === inicial
+          ? { email: F.email, nombre: u.displayName || F.email, rol: 'admin', comandos: [], estado: 'Activo', solicitado_en: '', autorizado_por: 'instalación', actualizado_en: ahoraLocal() }
+          : { email: F.email, nombre: u.displayName || F.email, rol: 'usuario', comandos: [], estado: 'Pendiente', solicitado_en: ahoraLocal(), autorizado_por: '', actualizado_en: ahoraLocal() };
+        await FB.setDoc(ref('usuarios', F.email), perfil);
+      }
+      F.perfil = perfil;
+      if (perfil.estado !== 'Activo') return { email: perfil.email, nombre: perfil.nombre, estado: perfil.estado };
+      // Primera vez del administrador: se cargan las etiquetas iniciales.
+      if (esAdminF()) {
+        const et = await FB.getDocs(FB.collection(F.db, 'etiquetas'));
+        if (et.empty) {
+          const b = FB.writeBatch(F.db);
+          ETIQUETAS_BASE.forEach((n) => b.set(ref('etiquetas', idEtiqueta(n)), { nombre: n, activa: 'Sí', creado_por: F.email, creado_en: ahoraLocal() }));
+          await b.commit();
+        }
+      }
+      const datos = await cargarTodo();
+      const usuarios = esAdminF() ? (await FB.getDocs(FB.collection(F.db, 'usuarios'))).docs.map((x) => usuarioATexto(x.data())) : null;
+      return { email: perfil.email, nombre: perfil.nombre, rol: perfil.rol, estado: perfil.estado, misComandos: perfil.comandos || [],
+        comandos: datos.comandos, etiquetas: datos.etiquetas, datos, usuarios };
+    }
+    case 'cargar': return cargarTodo();
+    case 'guardarMesa': return guardarF('mesas', d, (f) => { if (!f.fecha) throw new Error('La mesa necesita una fecha.'); });
+    case 'guardarPersona':
+      if (d.permiso_presentar !== undefined && d.permiso_presentar !== 'Sí') d.permiso_presentar = 'No';
+      return guardarF('personas', d, (f) => { if (!f.nombre) throw new Error('La persona necesita un nombre.'); });
+    case 'guardarPersonas': {
+      const filas = (d.lista || []).map((p) => {
+        const f = prepararF('personas', p);
+        if (!f.nombre) throw new Error('Hay una persona sin nombre.');
+        return f;
+      });
+      // De a 200 personas por envío (cada una son dos escrituras: la persona y su entrada en el directorio).
+      for (let i = 0; i < filas.length; i += 200) {
+        const b = FB.writeBatch(F.db);
+        filas.slice(i, i + 200).forEach((f) => { b.set(ref('personas', f.id), f); b.set(ref('directorio', f.id), directorioDe(f)); });
+        await b.commit();
+      }
+      return filas;
+    }
+    case 'guardarIdea':
+      if (d.estado && !ESTADOS_IDEA.includes(d.estado)) throw new Error('Estado de idea inválido.');
+      return guardarF('ideas', d, (f) => { if (!f.titulo) throw new Error('La idea necesita un título.'); if (!f.estado) f.estado = 'Recibida'; });
+    case 'guardarActividad':
+      return guardarF('actividades', d, (f) => { if (!f.nombre || !f.fecha) throw new Error('La actividad necesita nombre y fecha.'); });
+    case 'guardarAsistencia': {
+      if (!ESTADOS_ASISTENCIA.includes(d.estado)) throw new Error('Estado de asistencia inválido.');
+      const p = S.personas.find((x) => x.id === d.persona_id), a = S.actividades.find((x) => x.id === d.actividad_id);
+      if (!p || !a) throw new Error('Falta la persona o la actividad.');
+      if (!puedeF(p.comando)) throw new Error('Esa persona no es de tus comandos.');
+      // Una sola asistencia por persona y actividad: el id es la combinación de las dos.
+      const id = p.id + '_' + a.id;
+      const previa = S.asistencias.find((x) => x.id === id);
+      const ahora = ahoraLocal();
+      const fila = Object.assign({ id, comando: p.comando, persona_id: p.id, actividad_id: a.id, notas: '', creado_por: F.email, creado_en: ahora },
+        previa || {}, { estado: d.estado, actualizado_en: ahora });
+      await FB.setDoc(ref('asistencias', id), fila);
+      return fila;
+    }
+    case 'seguimiento': {
+      if (!['agradecimiento', 'devolucion', 'encuentro'].includes(d.paso)) throw new Error('Paso inválido.');
+      const m = S.mesas.find((x) => x.id === d.mesa_id);
+      if (!m || !puedeF(m.comando)) throw new Error('Esa mesa no es de tus comandos.');
+      const cambio = { [d.paso]: d.valor === '' ? '' : (d.valor || hoy()), actualizado_en: ahoraLocal() };
+      await FB.updateDoc(ref('mesas', m.id), cambio);
+      return Object.assign({}, m, cambio);
+    }
+    case 'buscarEnLaRed': {
+      const palabras = norm(d.texto).split(/[^a-z0-9ñ]+/).filter((w) => w.length >= 2);
+      if (!palabras.length || norm(d.texto).length < 3) return [];
+      const r = await FB.getDocs(FB.query(FB.collection(F.db, 'directorio'), FB.where('palabras', 'array-contains', palabras[0]), FB.limit(50)));
+      return r.docs.map((x) => x.data()).filter((x) => palabras.every((w) => x.palabras.some((p) => p.startsWith(w))))
+        .slice(0, 10).map((x) => ({ nombre: x.nombre, comando: x.comando }));
+    }
+    case 'crearCruce': {
+      soloCoordF();
+      const ids = [d.a_id, d.b_id].sort();
+      const tipo = (x) => (S.personas.some((p) => p.id === x) ? 'persona' : S.ideas.some((i) => i.id === x) ? 'idea' : '');
+      if (!tipo(d.a_id) || !tipo(d.b_id) || d.a_id === d.b_id) throw new Error('Elegí dos registros distintos.');
+      if (!String(d.motivo || '').trim()) throw new Error('Falta el motivo del cruce.');
+      const id = ids.join('_');
+      if (S.cruces.some((c) => c.id === id || [c.a_id, c.b_id].sort().join('_') === id)) throw new Error('Ya hay un cruce entre estos dos.');
+      const ahora = ahoraLocal();
+      const fila = { id, tipo: tipo(d.a_id) + '-' + tipo(d.b_id), a_id: d.a_id, b_id: d.b_id, motivo: String(d.motivo).slice(0, 1000),
+        origen: 'Manual', estado: 'Propuesto', creado_por: F.email, revisado_por: '', creado_en: ahora, actualizado_en: ahora };
+      await FB.setDoc(ref('cruces', id), fila);
+      return fila;
+    }
+    case 'guardarCruce': {
+      soloCoordF();
+      if (!ESTADOS_CRUCE.includes(d.estado)) throw new Error('Estado de cruce inválido.');
+      const c = S.cruces.find((x) => x.id === d.id);
+      if (!c) throw new Error('No existe el cruce.');
+      const cambio = { estado: d.estado, revisado_por: F.email, actualizado_en: ahoraLocal() };
+      await FB.updateDoc(ref('cruces', c.id), cambio);
+      return Object.assign({}, c, cambio);
+    }
+    case 'listarUsuarios':
+      soloAdminF();
+      return (await FB.getDocs(FB.collection(F.db, 'usuarios'))).docs.map((x) => usuarioATexto(x.data()));
+    case 'guardarUsuario': {
+      soloAdminF();
+      const email = String(d.email || '').trim().toLowerCase();
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw new Error('Email inválido.');
+      if (!['usuario', 'coordinacion', 'admin'].includes(d.rol)) throw new Error('Nivel inválido.');
+      if (!['Pendiente', 'Activo', 'Bloqueado'].includes(d.estado)) throw new Error('Estado inválido.');
+      const previo = (S.usuarios || []).find((x) => x.email === email);
+      if (previo && previo.rol === 'admin' && previo.estado === 'Activo' && (d.rol !== 'admin' || d.estado !== 'Activo')
+        && !(S.usuarios || []).some((x) => x.rol === 'admin' && x.estado === 'Activo' && x.email !== email)) {
+        throw new Error('Tiene que quedar al menos un administrador activo.');
+      }
+      if (email === F.email && (d.rol !== 'admin' || d.estado !== 'Activo')) throw new Error('No podés quitarte a vos mismo la administración.');
+      const existentes = S.comandos.map((c) => c.id);
+      const fila = { email, nombre: String(d.nombre || (previo && previo.nombre) || email).trim(), rol: d.rol,
+        comandos: d.rol === 'usuario' ? lista(d.comandos).filter((c) => existentes.includes(c)) : [],
+        estado: d.estado, solicitado_en: (previo && previo.solicitado_en) || '', autorizado_por: F.email, actualizado_en: ahoraLocal() };
+      await FB.setDoc(ref('usuarios', email), fila);
+      return usuarioATexto(fila);
+    }
+    case 'guardarEtiqueta': {
+      soloAdminF();
+      const nombre = String(d.nombre || '').trim().replace(/,/g, ' ').slice(0, 40);
+      if (!nombre) throw new Error('La etiqueta necesita un nombre.');
+      const previa = S.etiquetas.find((e) => norm(e.nombre) === norm(nombre));
+      if (previa) await FB.updateDoc(ref('etiquetas', idEtiqueta(previa.nombre)), { activa: d.activa === 'No' ? 'No' : 'Sí' });
+      else await FB.setDoc(ref('etiquetas', idEtiqueta(nombre)), { nombre, activa: 'Sí', creado_por: F.email, creado_en: ahoraLocal() });
+      return (await FB.getDocs(FB.collection(F.db, 'etiquetas'))).docs.map((x) => x.data());
+    }
+    case 'guardarComando': {
+      soloAdminF();
+      const nombre = String(d.nombre || '').trim();
+      if (!nombre) throw new Error('El comando necesita un nombre.');
+      const datos = { nombre, sectores: String(d.sectores || '').trim(), responsables: String(d.responsables || '').trim(), actualizado_en: ahoraLocal() };
+      if (d.id && S.comandos.some((c) => c.id === d.id)) await FB.setDoc(ref('comandos', d.id), Object.assign({ id: d.id }, datos));
+      else {
+        const max = S.comandos.reduce((m, c) => Math.max(m, +String(c.id).replace(/\D/g, '') || 0), 0);
+        await FB.setDoc(ref('comandos', 'C' + (max + 1)), Object.assign({ id: 'C' + (max + 1) }, datos));
+      }
+      return (await FB.getDocs(FB.collection(F.db, 'comandos'))).docs.map((x) => x.data());
+    }
+    case 'eliminarComando': {
+      soloAdminF();
+      const id = String(d.id || '');
+      const usado = [];
+      for (const col of ['mesas', 'personas', 'ideas', 'actividades']) {
+        const r = await FB.getDocs(FB.query(FB.collection(F.db, col), FB.where('comando', '==', id), FB.limit(1)));
+        if (!r.empty) usado.push(col);
+      }
+      if (usado.length) throw new Error('No se puede eliminar: ya tiene datos cargados (' + usado.join(', ') + ').');
+      const b = FB.writeBatch(F.db);
+      b.delete(ref('comandos', id));
+      (S.usuarios || []).filter((x) => lista(x.comandos).includes(id))
+        .forEach((x) => b.update(ref('usuarios', x.email), { comandos: FB.arrayRemove(id), actualizado_en: ahoraLocal() }));
+      await b.commit();
+      (S.usuarios || []).forEach((x) => { x.comandos = lista(x.comandos).filter((c) => c !== id).join(', '); });
+      return S.comandos.filter((c) => c.id !== id);
+    }
+    default: throw new Error('Acción desconocida.');
+  }
+}
+function idEtiqueta(n) { return norm(n).replace(/[^a-z0-9ñ]+/g, '-').replace(/^-|-$/g, '') || 'etiqueta'; }
+
+// ================================================================ Excel: importar personas y descargar todo
+// Encabezados que se reconocen en el Excel (sin importar mayúsculas ni tildes).
+const MAPA_COLUMNAS = {
+  nombre: ['nombre', 'nombres', 'nombre y apellido', 'nombre completo', 'apellido y nombre'],
+  apellido: ['apellido', 'apellidos'],
+  telefono: ['telefono', 'tel', 'celular', 'whatsapp', 'movil'],
+  email: ['email', 'mail', 'correo', 'correo electronico', 'e-mail'],
+  fecha_nacimiento: ['fecha de nacimiento', 'nacimiento', 'fecha nacimiento', 'fecha de nac'],
+  distrito: ['distrito'],
+  barrio: ['barrio'],
+  sector: ['sector', 'actividad', 'rubro'],
+  organizacion: ['organizacion', 'empresa', 'institucion', 'club', 'ong'],
+  intereses: ['intereses', 'le interesa'],
+  aporta: ['aporta', 'que aporta', 'que puede aportar'],
+  busca: ['busca', 'que busca'],
+  quiere_sumarse: ['quiere sumarse', 'sumarse'],
+  notas: ['notas', 'observaciones', 'comentarios'],
+};
+
+function columnaDe(encabezado) {
+  const h = norm(encabezado).replace(/[^a-z0-9ñ ]+/g, ' ').replace(/\s+/g, ' ').trim();
+  return Object.keys(MAPA_COLUMNAS).find((k) => MAPA_COLUMNAS[k].includes(h)) || '';
+}
+
+/** Convierte lo que venga en la celda de fecha a AAAA-MM-DD (fecha de Excel, 15/08/1985, 1985-08-15). */
+function fechaDeCelda(v) {
+  if (v instanceof Date && !isNaN(v)) return v.getUTCFullYear() + '-' + String(v.getUTCMonth() + 1).padStart(2, '0') + '-' + String(v.getUTCDate()).padStart(2, '0');
+  const s = String(v || '').trim();
+  let m = s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/);
+  if (m) return m[3] + '-' + m[2].padStart(2, '0') + '-' + m[1].padStart(2, '0');
+  m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (m) return m[1] + '-' + m[2] + '-' + m[3];
+  return '';
+}
+
+/** Busca el barrio en el listado oficial aunque esté escrito distinto (mayúsculas, tildes, una parte del nombre). */
+function barrioOficial(t) {
+  const q = norm(t).trim();
+  if (!q) return '';
+  const todos = DISTRITOS.flatMap((d) => BARRIOS[d]);
+  return todos.find((b) => norm(b) === q) || todos.find((b) => norm(b).split(/\s*\/\s*/).includes(q)) || '';
+}
+
+async function leerExcel(archivo) {
+  let filas;
+  if (/\.csv$/i.test(archivo.name)) {
+    const texto = await archivo.text();
+    const sep = (texto.split('\n')[0].match(/;/g) || []).length > (texto.split('\n')[0].match(/,/g) || []).length ? ';' : ',';
+    filas = texto.split(/\r?\n/).filter((l) => l.trim()).map((l) => l.split(sep).map((c) => c.replace(/^"|"$/g, '').trim()));
+  } else {
+    const hojas = await EXCEL.leer(archivo);
+    filas = (hojas[0] && hojas[0].data) || [];
+  }
+  if (filas.length < 2) throw new Error('El archivo no tiene filas para importar.');
+  const cols = filas[0].map((h) => columnaDe(h));
+  if (!cols.includes('nombre')) throw new Error('No encontré una columna «Nombre». La primera fila tiene que tener los títulos de las columnas.');
+  return filas.slice(1).map((f) => {
+    const o = {};
+    cols.forEach((c, i) => { if (c && f[i] != null && f[i] !== '') o[c] = f[i]; });
+    const nombre = [o.nombre, o.apellido].filter(Boolean).map((x) => String(x).trim()).join(' ');
+    const barrio = barrioOficial(o.barrio);
+    return {
+      nombre,
+      telefono: String(o.telefono || '').trim(),
+      email: String(o.email || '').trim(),
+      fecha_nacimiento: fechaDeCelda(o.fecha_nacimiento),
+      barrio: barrio || String(o.barrio || '').trim(),
+      distrito: barrio ? distritoDe(barrio) : (DISTRITOS.find((d) => norm(d) === norm(o.distrito)) || ''),
+      barrio_reconocido: !o.barrio || !!barrio,
+      sector: String(o.sector || '').trim(), organizacion: String(o.organizacion || '').trim(),
+      intereses: String(o.intereses || '').trim(), aporta: String(o.aporta || '').trim(), busca: String(o.busca || '').trim(),
+      quiere_sumarse: /^s[ií]/i.test(String(o.quiere_sumarse || '')) ? 'Sí' : (o.quiere_sumarse ? 'Tal vez' : ''),
+      notas: String(o.notas || '').trim(),
+    };
+  }).filter((p) => p.nombre);
+}
+
+function formImportar() {
+  let leidas = [];
+  const mesas = S.mesas.filter(esMio).sort((a, b) => b.fecha.localeCompare(a.fecha));
+  const acts = S.actividades.filter(esMio).sort((a, b) => b.fecha.localeCompare(a.fecha));
+  modal(`<h2>Importar personas desde Excel</h2>
+    <p class="sub">Subí un Excel (.xlsx) o un .csv con una fila por persona y los títulos en la primera fila.
+    Se reconocen: Nombre, Apellido, Teléfono, Email, Fecha de nacimiento, Distrito, Barrio, Sector, Organización, Intereses, Aporta, Busca, Notas.
+    <a href="plantilla-personas.xlsx" download>Descargar la plantilla</a>.</p>
+    <div class="form">
+      ${campoComando().length ? `<label class="campo ancho">Comando *<select id="im-comando"><option value="">—</option>${campoComando()[0].op.map(([id, t]) => `<option value="${esc(id)}">${esc(t)}</option>`).join('')}</select></label>` : ''}
+      <label class="campo">Anotarlas como asistentes de una mesa (opcional)
+        <select id="im-mesa"><option value="">—</option>${mesas.map((m) => `<option value="${esc(m.id)}" data-c="${esc(m.comando)}">${fechaLinda(m.fecha)} · ${esc(m.lugar || 'Mesa')}</option>`).join('')}</select></label>
+      <label class="campo">…o de una actividad (opcional)
+        <select id="im-act"><option value="">—</option>${acts.map((a) => `<option value="${esc(a.id)}" data-c="${esc(a.comando)}">${fechaLinda(a.fecha)} · ${esc(a.nombre)}</option>`).join('')}</select></label>
+      <label class="campo ancho">Archivo<input type="file" id="im-archivo" accept=".xlsx,.csv"></label>
+    </div>
+    <div id="im-vista"></div>
+    <div class="acciones"><button class="btn sec" data-cerrar>Cancelar</button><button class="btn" id="im-ok" disabled>Importar</button></div>`, (r) => {
+    const vista = $('#im-vista', r), ok = $('#im-ok', r);
+    const comandoElegido = () => ($('#im-comando', r) ? $('#im-comando', r).value : misComandos()[0]) || '';
+    const pintar = () => {
+      const cmd = comandoElegido();
+      const yaEn = (p) => S.personas.find((x) => x.comando === cmd && norm(x.nombre) === norm(p.nombre));
+      const nuevas = leidas.filter((p) => !yaEn(p)).length, repetidas = leidas.length - nuevas;
+      const sinBarrio = leidas.filter((p) => !p.barrio_reconocido).length;
+      vista.innerHTML = !leidas.length ? '' : `
+        <div class="demo" style="margin-top:12px">${leidas.length} personas en el archivo: <b>${nuevas} nuevas</b>${repetidas ? ` · ${repetidas} ya están en la red de ese comando (no se duplican; si elegiste mesa o actividad, se les suma)` : ''}${sinBarrio ? ` · ${sinBarrio} con barrio que no está en el listado (se guarda como vino, sin distrito)` : ''}.</div>
+        <div class="asist"><table class="vista-previa"><tr><th>Nombre</th><th>Teléfono</th><th>Nacimiento</th><th>Barrio</th><th>Sector</th><th></th></tr>
+        ${leidas.slice(0, 50).map((p) => `<tr><td>${esc(p.nombre)}</td><td>${esc(p.telefono)}</td><td>${esc(p.fecha_nacimiento ? fechaLinda(p.fecha_nacimiento) : '')}</td>
+          <td${p.barrio_reconocido ? '' : ' style="color:var(--aviso)"'}>${esc(p.barrio)}</td><td>${esc(p.sector || p.organizacion)}</td><td>${yaEn(p) ? '<span class="estado st-gris">Ya está</span>' : '<span class="estado st-hecho">Nueva</span>'}</td></tr>`).join('')}
+        </table>${leidas.length > 50 ? `<p class="meta">Y ${leidas.length - 50} más…</p>` : ''}</div>`;
+      ok.disabled = !leidas.length || !cmd;
+      ok.textContent = 'Importar ' + (nuevas ? nuevas + ' persona' + (nuevas === 1 ? '' : 's') : '');
+    };
+    $('#im-archivo', r).onchange = async (e) => {
+      const f = e.target.files[0]; if (!f) return;
+      vista.innerHTML = '<div class="vacio">Leyendo el archivo…</div>';
+      try { leidas = await leerExcel(f); pintar(); }
+      catch (x) { leidas = []; vista.innerHTML = ''; aviso(x.message, true); ok.disabled = true; }
+    };
+    if ($('#im-comando', r)) $('#im-comando', r).onchange = pintar;
+    ok.onclick = async () => {
+      const cmd = comandoElegido(); if (!cmd) { aviso('Elegí el comando', true); return; }
+      const mesa = $('#im-mesa', r).value, act = $('#im-act', r).value;
+      ok.disabled = true; ok.textContent = 'Importando…';
+      try {
+        const envio = [];
+        leidas.forEach((p) => {
+          const ya = S.personas.find((x) => x.comando === cmd && norm(x.nombre) === norm(p.nombre));
+          if (ya) { if (mesa && !lista(ya.mesas).includes(mesa)) envio.push({ id: ya.id, mesas: [...lista(ya.mesas), mesa].join(', ') }); return; }
+          const { barrio_reconocido, ...datos } = p;
+          envio.push(Object.assign(datos, { comando: cmd, mesas: mesa, permiso_presentar: 'No', quiere_sumarse: p.quiere_sumarse || 'Tal vez' }));
+        });
+        if (envio.length) (await api('guardarPersonas', { lista: envio })).forEach((x) => upsert('personas', x));
+        if (act) {
+          const todas = leidas.map((p) => S.personas.find((x) => x.comando === cmd && norm(x.nombre) === norm(p.nombre))).filter(Boolean);
+          for (const p of todas) upsert('asistencias', await api('guardarAsistencia', { persona_id: p.id, actividad_id: act, estado: 'Asistió' }));
+        }
+        const nNuevas = envio.filter((x) => !x.id).length, nSumadas = envio.filter((x) => x.id).length;
+        cerrarModal(); render();
+        aviso(nNuevas + ' persona' + (nNuevas === 1 ? '' : 's') + ' importada' + (nNuevas === 1 ? '' : 's') + (nSumadas ? ' · ' + nSumadas + ' ya estaban y se les sumó la mesa' : ''));
+      } catch (x) { aviso(x.message, true); ok.disabled = false; ok.textContent = 'Importar'; }
+    };
+  });
+}
+
+/** Administración: descarga toda la base en un Excel, una hoja por tema. */
+async function descargarExcel() {
+  const usuarios = S.usuarios || [];
+  const hoja = (nombre, filas, cols) => ({
+    sheet: nombre,
+    data: [cols.map((c) => ({ value: c, fontWeight: 'bold' })), ...filas.map((f) => cols.map((c) => ({ value: f[c] == null ? '' : String(f[c]) })))],
+  });
+  const conNombres = (filas) => filas.map((f) => Object.assign({}, f, { comando: nombreComando(f.comando) || f.comando }));
+  const personas = conNombres(S.personas).map((p) => Object.assign({}, p, { edad: textoEdad(p.fecha_nacimiento) }));
+  const cols = (col, extra) => (COLUMNAS[col] || []).concat(extra || []);
+  await EXCEL.escribir([
+    hoja('Mesas', conNombres(S.mesas), cols('mesas')),
+    hoja('Personas', personas, cols('personas', ['edad'])),
+    hoja('Ideas', conNombres(S.ideas), cols('ideas')),
+    hoja('Actividades', conNombres(S.actividades), cols('actividades')),
+    hoja('Asistencias', conNombres(S.asistencias), cols('asistencias')),
+    hoja('Cruces', S.cruces, cols('cruces')),
+    hoja('Comandos', S.comandos, ['id', 'nombre', 'sectores', 'responsables']),
+    hoja('Usuarios', usuarios, ['email', 'nombre', 'rol', 'comandos', 'estado', 'solicitado_en', 'autorizado_por']),
+  ]).toFile('RedDeIdeas-' + hoy() + '.xlsx');
+}
+
 // ================================================================ Vista: Administración
 const ROLES = [['usuario', 'Usuario'], ['coordinacion', 'Coordinación'], ['admin', 'Administración']];
 const ESTADOS_USUARIO = ['Pendiente', 'Activo', 'Bloqueado'];
@@ -1064,7 +1516,7 @@ async function vAdmin(el) {
   el.innerHTML = `
     <div class="fila entre"><div><h2>Administración</h2>
       <p class="sub">Autorizá a cada persona con su nivel y sus comandos. Quien entra por primera vez con su cuenta de Google aparece acá como pendiente.</p></div>
-      <button class="btn" id="nuevo-u">+ Autorizar un email</button></div>
+      <div class="fila"><button class="btn sec" id="descargar">Descargar todo en Excel</button><button class="btn" id="nuevo-u">+ Autorizar un email</button></div></div>
     <div class="niveles">
       <div class="tarjeta"><b>Usuario</b><div class="meta">Ve y carga solo lo de los comandos que tiene asignados.</div></div>
       <div class="tarjeta"><b>Coordinación</b><div class="meta">Ve todos los comandos y arma la red de ideas.</div></div>
@@ -1094,6 +1546,7 @@ async function vAdmin(el) {
         <div class="meta">${c.responsables ? 'Responsables: ' + esc(c.responsables) : '<span style="color:var(--alerta)">Sin responsables cargados</span>'}</div>
       </div>`; }).join('')}</div>`;
   $('#nuevo-u', el).onclick = () => formUsuario();
+  $('#descargar', el).onclick = async (e) => { e.target.disabled = true; try { await descargarExcel(); } catch (x) { aviso(x.message, true); } e.target.disabled = false; };
   const etiqueta = async (nombre, activa) => {
     try { S.etiquetas = await api('guardarEtiqueta', { nombre, activa }); render(); } catch (e) { aviso(e.message, true); }
   };
@@ -1374,12 +1827,15 @@ function norm(t) { return String(t || '').toLowerCase().normalize('NFD').replace
   $('#ingreso').classList.remove('oculto');
   if (DEMO) { $('#ingreso-demo').classList.remove('oculto'); return; }
   $('#ingreso-real').classList.remove('oculto');
-  iniciarGoogle();
+  iniciarFirebase();
+  $('#google-btn').onclick = entrarConGoogle;
+  // Si ya había ingresado antes en este navegador, entra directo.
   const ses = leerSesion();
-  if (ses && ses.token) {
-    S.token = ses.token; S.destino = ses.destino || 'usuario';
-    try { await ingresar(); } catch (e) { borrarSesion(); S.token = ''; }
-  }
+  if (ses && ses.destino) S.destino = ses.destino;
+  const quitar = FB.onAuthStateChanged(F.auth, async (u) => {
+    quitar();
+    if (u && !S.usuario) { try { await ingresar(); } catch (e) { errorIngreso(e.message); } }
+  });
 })();
 </script>
 </body>

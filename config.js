@@ -1,9 +1,15 @@
 // Configuración de #RedDeIdeas.
-// Si API_URL queda vacía, la página funciona en modo demostración con datos de ejemplo.
+// Si FIREBASE queda vacío, la página funciona en modo demostración con datos de ejemplo.
 window.REDDEIDEAS_CONFIG = {
-  // URL de la aplicación web de Apps Script (termina en /exec).
-  API_URL: 'https://script.google.com/macros/s/AKfycbyj6AaeoKQBfOqNahbcnSjgegCq_HBPdFKeRJmGZc-xHJVLQ2epX6DlhiNFNXiqWYfyNg/exec',
-  // ID de cliente de OAuth de Google (termina en .apps.googleusercontent.com).
-  // Tiene que ser el mismo que GOOGLE_CLIENT_ID en Code.gs.
-  GOOGLE_CLIENT_ID: '1017308856148-u7a8blmeb5t3ma34ld8ccvgbu4tbo5dt.apps.googleusercontent.com',
+  // Datos de la app web de Firebase (no son secretos: la base la protegen las reglas).
+  FIREBASE: {
+    apiKey: 'AIzaSyBnY30j5cnqaw6QvHqA-JYgtWTvELmT12s',
+    authDomain: 'red-de-ideas.firebaseapp.com',
+    projectId: 'red-de-ideas',
+    storageBucket: 'red-de-ideas.firebasestorage.app',
+    messagingSenderId: '1017308856148',
+    appId: '1:1017308856148:web:d97248dbf6e30e0d20d2c1',
+  },
+  // Cuenta que queda como primer administrador la primera vez que entra.
+  ADMIN_INICIAL: 'lacasacreo@gmail.com',
 };
