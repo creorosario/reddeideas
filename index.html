@@ -11,8 +11,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-<script src="vendor.js"></script>
-<script src="config.js"></script>
+<script src="vendor.js?v=3"></script>
+<script src="config.js?v=3"></script>
 <style>
 :root {
   --bg1: #0f5d47; --bg2: #08322f;
@@ -297,7 +297,23 @@ const PASOS = [
 ];
 
 // Sin configuración de Firebase, la página funciona en modo demostración.
-const DEMO = !((window.REDDEIDEAS_CONFIG || {}).FIREBASE || {}).projectId;
+// Datos de Firebase de la Red. Van también acá para que la página no dependa de que config.js se haya actualizado.
+// El modo demostración se abre solo a propósito, con ?demo al final de la dirección.
+(function () {
+  const BASE = {
+    apiKey: 'AIzaSyBnY30j5cnqaw6QvHqA-JYgtWTvELmT12s',
+    authDomain: 'red-de-ideas.firebaseapp.com',
+    projectId: 'red-de-ideas',
+    storageBucket: 'red-de-ideas.firebasestorage.app',
+    messagingSenderId: '1017308856148',
+    appId: '1:1017308856148:web:d97248dbf6e30e0d20d2c1',
+  };
+  const c = window.REDDEIDEAS_CONFIG = window.REDDEIDEAS_CONFIG || {};
+  if (!c.FIREBASE || !c.FIREBASE.projectId) c.FIREBASE = BASE;
+  if (!c.ADMIN_INICIAL) c.ADMIN_INICIAL = 'lacasacreo@gmail.com';
+  if (/[?&]demo\b/.test(location.search)) c.FIREBASE = {};
+})();
+const DEMO = !window.REDDEIDEAS_CONFIG.FIREBASE.projectId;
 
 const S = { usuario: null, token: '', destino: 'usuario', usuarios: null, etiquetas: [], actividades: [], asistencias: [], comandos: [], mesas: [], personas: [], ideas: [], cruces: [], vista: 'inicio', filtro: {} };
 
