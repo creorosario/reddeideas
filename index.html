@@ -1293,10 +1293,11 @@ async function fsAccion(accion, d) {
       soloAdminF();
       const nombre = String(d.nombre || '').trim().replace(/,/g, ' ').slice(0, 40);
       if (!nombre) throw new Error('La etiqueta necesita un nombre.');
-      const previa = S.etiquetas.find((e) => norm(e.nombre) === norm(nombre));
-      if (previa) await FB.updateDoc(ref('etiquetas', idEtiqueta(previa.nombre)), { activa: d.activa === 'No' ? 'No' : 'Sí' });
+      const previa = d.nueva ? null : S.etiquetas.find((e) => norm(e.nombre) === norm(nombre));
+      const activa = d.activa === 'No' ? 'No' : 'Sí';
+      if (previa) await FB.updateDoc(ref('etiquetas', idEtiqueta(previa.nombre)), { activa });
       else await FB.setDoc(ref('etiquetas', idEtiqueta(nombre)), { nombre, activa: 'Sí', creado_por: F.email, creado_en: ahoraLocal() });
-      return (await FB.getDocs(FB.collection(F.db, 'etiquetas'))).docs.map((x) => x.data());
+      return previa ? S.etiquetas.map((e) => (e === previa ? Object.assign({}, e, { activa }) : e)) : S.etiquetas.concat([{ nombre, activa: 'Sí' }]);
     }
     case 'guardarComando': {
       soloAdminF();
@@ -1307,8 +1308,9 @@ async function fsAccion(accion, d) {
       else {
         const max = S.comandos.reduce((m, c) => Math.max(m, +String(c.id).replace(/\D/g, '') || 0), 0);
         await FB.setDoc(ref('comandos', 'C' + (max + 1)), Object.assign({ id: 'C' + (max + 1) }, datos));
+        return S.comandos.concat([Object.assign({ id: 'C' + (max + 1) }, datos)]);
       }
-      return (await FB.getDocs(FB.collection(F.db, 'comandos'))).docs.map((x) => x.data());
+      return S.comandos.map((c) => (c.id === d.id ? Object.assign({ id: d.id }, datos) : c));
     }
     case 'eliminarComando': {
       soloAdminF();
@@ -1547,8 +1549,14 @@ async function vAdmin(el) {
       </div>`; }).join('')}</div>`;
   $('#nuevo-u', el).onclick = () => formUsuario();
   $('#descargar', el).onclick = async (e) => { e.target.disabled = true; try { await descargarExcel(); } catch (x) { aviso(x.message, true); } e.target.disabled = false; };
+  // Se ve el cambio al instante y se guarda por detrás; si falla, vuelve atrás y avisa.
   const etiqueta = async (nombre, activa) => {
-    try { S.etiquetas = await api('guardarEtiqueta', { nombre, activa }); render(); } catch (e) { aviso(e.message, true); }
+    const antes = S.etiquetas;
+    const previa = antes.find((x) => norm(x.nombre) === norm(nombre));
+    if (previa && previa.activa === activa) return;
+    S.etiquetas = previa ? antes.map((x) => (x === previa ? Object.assign({}, x, { activa }) : x)) : antes.concat([{ nombre, activa: 'Sí' }]);
+    render();
+    try { await api('guardarEtiqueta', { nombre, activa, nueva: previa ? '' : 'Sí' }); } catch (e) { S.etiquetas = antes; render(); aviso(e.message, true); }
   };
   el.querySelectorAll('[data-et]').forEach((b) => b.onclick = () => {
     const e = S.etiquetas.find((x) => x.nombre === b.dataset.et);
